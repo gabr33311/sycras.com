@@ -22,7 +22,6 @@ export const de: Record<string, string> = {
   "ui.notFound.goHome": "Zur Startseite",
   "ui.notFound.create": "Meine Seite erstellen",
   "lp.play": "Bei Google Play laden",
-  "lp.beta.link": "Android? Hol dir die App bei Google Play",
   "lp.try": "Als Kunde ausprobieren",
   "lp.price.month": "/Monat",
   "lp.price.trial": "Erst 14 Tage gratis · ohne Karte",
@@ -889,7 +888,6 @@ export const de: Record<string, string> = {
   "home.subtitle":
     "Erstelle deine Buchungsseite, teile den Link und lass Kunden ihre Zeit selbst wählen. Dein Kalender bleibt aufgeräumt.",
   "home.cta.create": "Meine Seite erstellen",
-  "home.cta.have": "Ich habe schon ein Konto",
   "home.cta.start": "Jetzt starten",
   "home.signin": "Anmelden",
   "home.reassure": "Base-Tarif kostenlos · Ohne Vertragsbindung · In Minuten startklar",
@@ -1075,10 +1073,6 @@ export const de: Record<string, string> = {
   "cal.success.notEmailed": "Termin erstellt, aber die E-Mail an den Kunden wurde nicht gesendet.",
   "cust.noShowHint": "{n}-mal ohne Absage nicht erschienen. Diesen Kunden sperren?",
   "cust.noShowBlock": "Sperren",
-  "home.cta.play": "Bei Google Play laden",
-  "home.cta.playSmall": "Jetzt bei",
-  "home.cta.online": "Online fortfahren",
-  "home.cta.appHint": "Am besten funktioniert es in der Android-App.",
   "app.prompt.title": "SYCRAS ist besser in der App",
   "app.prompt.body":
     "Fürs Handy gemacht: schneller, mit einer Benachrichtigung bei jeder neuen Buchung.",

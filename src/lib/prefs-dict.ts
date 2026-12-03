@@ -17,11 +17,6 @@ const BASE: Record<BaseLang, Record<string, string>> = {
     "home.subtitle":
       "Cria a tua página de marcações, partilha o link e deixa os clientes escolherem o horário. Tu ficas com a agenda organizada.",
     "home.cta.create": "Criar a minha página",
-    "home.cta.have": "Já tenho conta",
-    "home.cta.play": "Instalar na Google Play",
-    "home.cta.playSmall": "Disponível no",
-    "home.cta.online": "Continuar online",
-    "home.cta.appHint": "A melhor experiência é na app para Android.",
     "app.prompt.title": "A SYCRAS é melhor na app",
     "app.prompt.body": "Feita para o telemóvel: mais rápida, com aviso de cada marcação nova.",
     "app.prompt.install": "Instalar a app",
@@ -190,11 +185,6 @@ const BASE: Record<BaseLang, Record<string, string>> = {
     "home.subtitle":
       "Create your booking page, share the link and let clients pick their time. You keep a tidy schedule.",
     "home.cta.create": "Create my page",
-    "home.cta.have": "I already have an account",
-    "home.cta.play": "Get it on Google Play",
-    "home.cta.playSmall": "Get it on",
-    "home.cta.online": "Continue online",
-    "home.cta.appHint": "The best experience is in the Android app.",
     "app.prompt.title": "SYCRAS is better in the app",
     "app.prompt.body": "Made for your phone: faster, with an alert for every new booking.",
     "app.prompt.install": "Get the app",
