@@ -4,7 +4,7 @@
  * it). Turn APP_ON_PLAY on once the app is published: the homepage then
  * offers Google Play first, and phone browsers get a gentle "install the app".
  */
-export const APP_ON_PLAY = false;
+export const APP_ON_PLAY = true;
 
 export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.sycras.app";
 

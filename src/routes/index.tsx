@@ -351,68 +351,35 @@ function Landing() {
   );
 }
 
-/** The two hero buttons: the app on Google Play first, or "create / sign in" until it is there. */
+/** The two hero buttons, and the Android app on Google Play under them. */
 function HeroActions({ inApp }: { inApp: boolean }) {
   const { t } = usePrefs();
-  if (inApp || !APP_ON_PLAY) {
-    return (
-      <>
-        <div className="mt-7 flex flex-col gap-2 sm:mx-auto sm:mt-8 sm:max-w-none sm:flex-row sm:justify-center sm:gap-3 lg:justify-start">
-          <Button asChild size="lg" variant="brand" className="h-13 rounded-full text-base sm:h-12">
-            <Link to="/auth" search={REGISTER} data-track="cta_hero">
-              {t("home.cta.create")}
-            </Link>
-          </Button>
-          <Button
-            asChild
-            size="lg"
-            variant="outline"
-            className="hidden rounded-full sm:inline-flex"
-          >
-            <Link to="/$slug" params={{ slug: DEMO_SLUG }} data-track="demo_hero">
-              {t("lp.try")}
-            </Link>
-          </Button>
-        </div>
-        {!inApp && (
-          <Link
-            to="/beta"
-            data-track="beta_click"
-            className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-brand-ink underline-offset-4 hover:underline"
-          >
-            <PlayMark className="size-4" />
-            {t("lp.beta.link")}
-          </Link>
-        )}
-      </>
-    );
-  }
   return (
     <>
-      <div className="mx-auto mt-8 flex max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center lg:justify-start">
+      <div className="mt-7 flex flex-col gap-2 sm:mx-auto sm:mt-8 sm:max-w-none sm:flex-row sm:justify-center sm:gap-3 lg:justify-start">
+        <Button asChild size="lg" variant="brand" className="h-13 rounded-full text-base sm:h-12">
+          <Link to="/auth" search={REGISTER} data-track="cta_hero">
+            {t("home.cta.create")}
+          </Link>
+        </Button>
+        <Button asChild size="lg" variant="outline" className="hidden rounded-full sm:inline-flex">
+          <Link to="/$slug" params={{ slug: DEMO_SLUG }} data-track="demo_hero">
+            {t("lp.try")}
+          </Link>
+        </Button>
+      </div>
+      {!inApp && APP_ON_PLAY && (
         <a
           href={PLAY_STORE_URL}
           target="_blank"
           rel="noreferrer"
           data-track="play_click"
-          aria-label={t("home.cta.play")}
-          className="inline-flex h-12 items-center justify-center gap-3 rounded-full bg-foreground px-6 text-background shadow-sm transition-transform active:scale-[0.98] sm:min-w-56"
+          className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-brand-ink underline-offset-4 hover:underline"
         >
-          <PlayMark className="size-6" />
-          <span className="text-left leading-tight">
-            <span className="block text-[10px] font-semibold uppercase tracking-wider opacity-80">
-              {t("home.cta.playSmall")}
-            </span>
-            <span className="block text-base font-bold">Google Play</span>
-          </span>
+          <PlayMark className="size-4" />
+          {t("lp.beta.link")}
         </a>
-        <Button asChild size="lg" variant="outline" className="h-12 rounded-full sm:min-w-56">
-          <Link to="/auth" search={SIGN_IN}>
-            {t("home.cta.online")}
-          </Link>
-        </Button>
-      </div>
-      <p className="mt-3 text-[13px] font-medium text-muted-foreground">{t("home.cta.appHint")}</p>
+      )}
     </>
   );
 }

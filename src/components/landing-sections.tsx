@@ -15,6 +15,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { PrefsToggles } from "@/components/prefs-toggles";
 import { Button } from "@/components/ui/button";
+import { PLAY_STORE_URL } from "@/lib/app-store";
 import { usePrefs } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 
@@ -423,9 +424,9 @@ export function SiteFooter({ anchor = "#" }: { anchor?: string }) {
               </Link>
             </li>
             <li>
-              <Link to="/beta" className={link}>
+              <a href={PLAY_STORE_URL} target="_blank" rel="noreferrer" className={link}>
                 {t("lp.foot.android")}
-              </Link>
+              </a>
             </li>
           </ul>
         </div>

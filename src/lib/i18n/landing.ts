@@ -23,7 +23,7 @@ export const landingDict: Record<BaseLang, Record<string, string>> = {
     "tr.pro.stats": "Estatísticas completas",
     "lp.trust.2": "Sem cartão",
     "lp.trust.3": "Pronto em 5 minutos",
-    "lp.beta.link": "Tens Android? Experimenta a app (beta)",
+    "lp.beta.link": "Tens Android? Instala a app no Google Play",
     "lp.beta.eyebrow": "App Android · beta fechada",
     "lp.beta.title": "Experimenta a app antes de todos",
     "lp.beta.body":
@@ -243,7 +243,7 @@ export const landingDict: Record<BaseLang, Record<string, string>> = {
     "tr.pro.stats": "Full statistics",
     "lp.trust.2": "No card",
     "lp.trust.3": "Ready in 5 minutes",
-    "lp.beta.link": "On Android? Try the app (beta)",
+    "lp.beta.link": "On Android? Get the app on Google Play",
     "lp.beta.eyebrow": "Android app · closed beta",
     "lp.beta.title": "Try the app before everyone else",
     "lp.beta.body":
