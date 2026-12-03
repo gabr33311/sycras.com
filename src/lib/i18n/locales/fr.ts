@@ -21,6 +21,7 @@ export const fr: Record<string, string> = {
   "ui.notFound.body": "La page que vous cherchez n’existe pas ou a été déplacée.",
   "ui.notFound.goHome": "Retour à l’accueil",
   "ui.notFound.create": "Créer ma page",
+  "lp.play": "Installer sur Google Play",
   "lp.beta.link": "Sur Android ? Installe l'app sur Google Play",
   "lp.try": "Essaie en tant que client",
   "lp.price.month": "/mois",

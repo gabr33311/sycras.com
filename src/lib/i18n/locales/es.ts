@@ -21,6 +21,7 @@ export const es: Record<string, string> = {
   "ui.notFound.body": "La página que buscas no existe o se ha movido.",
   "ui.notFound.goHome": "Volver al inicio",
   "ui.notFound.create": "Crear mi página",
+  "lp.play": "Instalar en Google Play",
   "lp.beta.link": "¿Tienes Android? Instala la app en Google Play",
   "lp.try": "Pruébalo como cliente",
   "lp.price.month": "/mes",

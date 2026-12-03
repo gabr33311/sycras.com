@@ -362,24 +362,27 @@ function HeroActions({ inApp }: { inApp: boolean }) {
             {t("home.cta.create")}
           </Link>
         </Button>
-        <Button asChild size="lg" variant="outline" className="hidden rounded-full sm:inline-flex">
-          <Link to="/$slug" params={{ slug: DEMO_SLUG }} data-track="demo_hero">
-            {t("lp.try")}
-          </Link>
-        </Button>
+        {!inApp && APP_ON_PLAY ? (
+          <a
+            href={PLAY_STORE_URL}
+            target="_blank"
+            rel="noreferrer"
+            data-track="play_click"
+            className="inline-flex h-13 items-center justify-center gap-2.5 rounded-full bg-foreground px-7 text-base font-bold text-background shadow-sm transition-transform active:scale-[0.98] sm:h-12"
+          >
+            <PlayMark className="size-5" />
+            {t("lp.play")}
+          </a>
+        ) : null}
       </div>
-      {!inApp && APP_ON_PLAY && (
-        <a
-          href={PLAY_STORE_URL}
-          target="_blank"
-          rel="noreferrer"
-          data-track="play_click"
-          className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-brand-ink underline-offset-4 hover:underline"
-        >
-          <PlayMark className="size-4" />
-          {t("lp.beta.link")}
-        </a>
-      )}
+      <Link
+        to="/$slug"
+        params={{ slug: DEMO_SLUG }}
+        data-track="demo_hero"
+        className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-brand-ink underline-offset-4 hover:underline"
+      >
+        {t("lp.try")} →
+      </Link>
     </>
   );
 }

@@ -21,6 +21,7 @@ export const ptBR: Record<string, string> = {
   "ui.notFound.body": "A página que você procura não existe ou foi movida.",
   "ui.notFound.goHome": "Voltar ao início",
   "ui.notFound.create": "Criar minha página",
+  "lp.play": "Instalar no Google Play",
   "lp.beta.link": "Tem Android? Instale o app no Google Play",
   "lp.try": "Experimente como cliente",
   "lp.price.month": "/mês",

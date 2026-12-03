@@ -273,6 +273,18 @@ export function MobileLanding({
             {t("home.cta.create")}
           </Link>
         </Button>
+        {showPlay && !inApp ? (
+          <a
+            href={playUrl}
+            target="_blank"
+            rel="noreferrer"
+            data-track="play_click"
+            className="mt-2 inline-flex h-[clamp(2.75rem,6.5dvh,3rem)] w-full max-w-sm shrink-0 items-center justify-center gap-2.5 rounded-full bg-foreground text-base font-bold text-background"
+          >
+            <PlayMark className="size-5" />
+            {t("lp.play")}
+          </a>
+        ) : null}
         <Link
           to="/$slug"
           params={{ slug: "exemplo" }}
