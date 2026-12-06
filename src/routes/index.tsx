@@ -18,6 +18,7 @@ import {
   BillingToggle,
   CalculatorCard,
   FounderNote,
+  glideTo,
   LANDING_NAV,
   MobileMenu,
   SiteFooter,
@@ -101,7 +102,12 @@ function Landing() {
           </span>
           <nav className="hidden items-center gap-7 text-sm font-semibold text-muted-foreground md:flex">
             {LANDING_NAV.map((l) => (
-              <a key={l.href} href={l.href} className="transition-colors hover:text-foreground">
+              <a
+                key={l.href}
+                href={l.href}
+                onClick={glideTo}
+                className="transition-colors hover:text-foreground"
+              >
                 {t(l.key)}
               </a>
             ))}
@@ -263,26 +269,6 @@ function Landing() {
 
           <Testimonials />
 
-          {/* Questions */}
-          <section
-            id="perguntas"
-            className="scroll-mt-20 mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24"
-          >
-            <SectionTitle>{t("lp.faq.title")}</SectionTitle>
-            <Accordion type="single" collapsible className="mt-8">
-              {LANDING_FAQ.map(([q, a]) => (
-                <AccordionItem key={q} value={q}>
-                  <AccordionTrigger className="text-[15px] font-bold hover:no-underline">
-                    {t(q)}
-                  </AccordionTrigger>
-                  <AccordionContent className="font-medium leading-relaxed text-muted-foreground">
-                    {t(a)}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </section>
-
           <FounderNote />
 
           {/* Final call */}
@@ -332,6 +318,26 @@ function Landing() {
                 <Phone src="/landing/v2/agenda.webp" alt="" />
               </div>
             </div>
+          </section>
+
+          {/* Questions, last: the answers people look for before they sign up. */}
+          <section
+            id="perguntas"
+            className="scroll-mt-20 mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24"
+          >
+            <SectionTitle>{t("lp.faq.title")}</SectionTitle>
+            <Accordion type="single" collapsible className="mt-8">
+              {LANDING_FAQ.map(([q, a]) => (
+                <AccordionItem key={q} value={q}>
+                  <AccordionTrigger className="text-[15px] font-bold hover:no-underline">
+                    {t(q)}
+                  </AccordionTrigger>
+                  <AccordionContent className="font-medium leading-relaxed text-muted-foreground">
+                    {t(a)}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
           </section>
         </div>
       </main>

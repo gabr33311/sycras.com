@@ -279,20 +279,60 @@ export function useFeatures(demoSlug: string): Tab[] {
   ];
 }
 
+const TAB_MS = 5000;
+
 export function FeatureTabs({ demoSlug }: { demoSlug: string }) {
   const { t } = usePrefs();
   const tabs = useFeatures(demoSlug);
-  const [active, setActive] = useState(tabs[0]!.id);
-  const tab = tabs.find((x) => x.id === active) ?? tabs[0]!;
+  const [index, setIndex] = useState(0);
+  const tab = tabs[index]!;
+  const active = tab.id;
+  // Each tab stays TAB_MS on screen, then the next one opens; the active pill fills meanwhile.
+  // Driven by JS (not a CSS animation) so it also runs with "reduce animations" on.
+  // Paused while the pointer or focus is on it, or while the section is off screen.
+  const box = useRef<HTMLDivElement>(null);
+  const fill = useRef<HTMLSpanElement>(null);
+  const held = useRef(false);
+  const onScreen = useRef(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => (onScreen.current = !!e?.isIntersecting), {
+      threshold: 0.3,
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    let elapsed = 0;
+    let last = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      if (!held.current && onScreen.current && !document.hidden) elapsed += now - last;
+      last = now;
+      if (fill.current) fill.current.style.transform = `scaleX(${Math.min(1, elapsed / TAB_MS)})`;
+      if (elapsed >= TAB_MS) setIndex((k) => (k + 1) % tabs.length);
+      else raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [index, tabs.length]);
+  const hold = (on: boolean) => () => (held.current = on);
 
   return (
-    <div>
+    <div
+      ref={box}
+      onPointerEnter={hold(true)}
+      onPointerLeave={hold(false)}
+      onFocus={hold(true)}
+      onBlur={hold(false)}
+    >
       <div
         role="tablist"
         aria-label={t("lp.show.title")}
         className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0"
       >
-        {tabs.map((x) => (
+        {tabs.map((x, i) => (
           <button
             key={x.id}
             type="button"
@@ -300,16 +340,23 @@ export function FeatureTabs({ demoSlug }: { demoSlug: string }) {
             id={`tab-${x.id}`}
             aria-selected={x.id === active}
             aria-controls="painel-funcionalidade"
-            onClick={() => setActive(x.id)}
+            onClick={() => setIndex(i)}
             className={cn(
-              "inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors",
+              "relative inline-flex h-11 shrink-0 items-center gap-2 overflow-hidden rounded-full px-4 text-sm font-bold transition-colors",
               x.id === active
                 ? "bg-foreground text-background"
                 : "border border-border bg-card text-muted-foreground hover:text-foreground",
             )}
           >
-            <x.icon className="size-4" />
-            {t(`${x.key}.kicker`).split("·").pop()?.trim()}
+            {x.id === active ? (
+              <span
+                ref={fill}
+                aria-hidden
+                className="absolute inset-0 origin-left scale-x-0 bg-white/30 dark:bg-black/25"
+              />
+            ) : null}
+            <x.icon className="relative size-4" />
+            <span className="relative">{t(`${x.key}.kicker`).split("·").pop()?.trim()}</span>
           </button>
         ))}
       </div>

@@ -22,6 +22,31 @@ import { cn } from "@/lib/utils";
 const REGISTER = { mode: "register", next: undefined } as const;
 const SIGN_IN = { mode: undefined, next: undefined } as const;
 
+/**
+ * Menu link to a section: always glides there (also with Windows' "reduce animations" on,
+ * where the CSS smooth scroll is off), and keeps the #hash in the address.
+ */
+export function glideTo(e: React.MouseEvent<HTMLAnchorElement>) {
+  const hash = e.currentTarget.hash;
+  const el = hash ? document.querySelector<HTMLElement>(hash) : null;
+  if (!el) return;
+  e.preventDefault();
+  history.replaceState(null, "", hash);
+  // Frame by frame: browsers make scrollIntoView({ behavior: "smooth" }) instant under reduced motion.
+  const from = window.scrollY;
+  const to =
+    from + el.getBoundingClientRect().top - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+  const ms = Math.min(900, 350 + Math.abs(to - from) / 6);
+  const start = performance.now();
+  const step = (now: number) => {
+    const k = Math.min(1, (now - start) / ms);
+    const ease = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    window.scrollTo(0, from + (to - from) * ease);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 /** The homepage sections, in the order of the menu. */
 export const LANDING_NAV = [
   { href: "#funcionalidades", key: "home.nav.features" },
@@ -142,7 +167,11 @@ function Range({
   step,
   onChange,
   show,
+  minLabel,
+  maxLabel,
 }: {
+  minLabel?: string;
+  maxLabel?: string;
   label: string;
   value: number;
   min: number;
@@ -164,8 +193,13 @@ function Range({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-2 h-11 w-full cursor-pointer accent-[var(--brand)]"
+        style={{ "--p": `${((value - min) / (max - min)) * 100}%` } as React.CSSProperties}
+        className="lp-range mt-3 w-full cursor-pointer"
       />
+      <span className="mt-1 flex justify-between text-xs font-semibold text-muted-foreground tabular-nums">
+        <span>{minLabel ?? min}</span>
+        <span>{maxLabel ?? max}</span>
+      </span>
     </label>
   );
 }
@@ -193,7 +227,7 @@ export function NoShowCalculator({
               label={t("lp.calc.noshows")}
               value={noShows}
               min={0}
-              max={30}
+              max={12}
               step={1}
               onChange={setNoShows}
               show={String(noShows)}
@@ -202,10 +236,12 @@ export function NoShowCalculator({
               label={t("lp.calc.price")}
               value={price}
               min={5}
-              max={150}
-              step={5}
+              max={50}
+              step={1}
               onChange={setPrice}
               show={euro(price)}
+              minLabel={euro(5)}
+              maxLabel={euro(50)}
             />
           </div>
           <div className="rounded-2xl bg-foreground p-6 text-center text-background md:min-w-60">
@@ -251,7 +287,7 @@ export function CalculatorCard({ bare = false }: { bare?: boolean }) {
           label={t("lp.calc.noshows")}
           value={noShows}
           min={0}
-          max={30}
+          max={12}
           step={1}
           onChange={setNoShows}
           show={String(noShows)}
@@ -260,10 +296,12 @@ export function CalculatorCard({ bare = false }: { bare?: boolean }) {
           label={t("lp.calc.price")}
           value={price}
           min={5}
-          max={150}
-          step={5}
+          max={50}
+          step={1}
           onChange={setPrice}
           show={euro(price)}
+          minLabel={euro(5)}
+          maxLabel={euro(50)}
         />
       </div>
       <div className="mt-5 rounded-2xl bg-foreground p-5 text-center text-background">
@@ -292,15 +330,15 @@ export function WhoChips({ wrap = false }: { wrap?: boolean }) {
       className={cn(
         wrap
           ? "flex flex-wrap justify-center gap-2"
-          : "-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 lg:justify-start",
+          : "-mx-4 flex gap-x-5 gap-y-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 lg:justify-start",
       )}
     >
       {WHO.map((w) => (
         <li
           key={w.key}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-[13px] font-semibold"
+          className="inline-flex shrink-0 items-center gap-1.5 text-[15px] font-semibold text-muted-foreground"
         >
-          <w.icon className="size-3.5 text-brand-ink" />
+          <w.icon className="size-4 text-foreground/70" aria-hidden />
           {t(w.key)}
         </li>
       ))}
