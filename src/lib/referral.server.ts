@@ -8,7 +8,16 @@ export const INVITE_BONUS_DAYS = 7;
 export const REWARD_CENTS = 1000;
 export const MIN_PAYOUT_CENTS = 2000;
 const HOLD_DAYS = 14;
-const RESERVED = new Set(["SYCRAS", "ADMIN", "SUPORTE", "SUPPORT", "TESTE", "TEST", "GRATIS", "FREE"]);
+const RESERVED = new Set([
+  "SYCRAS",
+  "ADMIN",
+  "SUPORTE",
+  "SUPPORT",
+  "TESTE",
+  "TEST",
+  "GRATIS",
+  "FREE",
+]);
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -83,7 +92,11 @@ export type ApplyResult = "ok" | "invalid" | "own" | "too_late" | "already";
  * A new business joins with an invite: 7 more free days, and the inviter is noted so
  * they can be rewarded when this business pays. Only in its first 7 days, only once.
  */
-export async function applyCode(businessId: string, userId: string, raw: string): Promise<ApplyResult> {
+export async function applyCode(
+  businessId: string,
+  userId: string,
+  raw: string,
+): Promise<ApplyResult> {
   const code = normalizeCode(raw);
   if (!validCode(code)) return "invalid";
   const db = await admin();
@@ -128,7 +141,8 @@ export async function rewardFirstPayment(businessId: string): Promise<void> {
     status: "pending",
     available_at: new Date(Date.now() + HOLD_DAYS * 86_400_000).toISOString(),
   });
-  if (error && !/duplicate|unique/i.test(error.message)) console.error("[referral] reward", error.message);
+  if (error && !/duplicate|unique/i.test(error.message))
+    console.error("[referral] reward", error.message);
 }
 
 /** Refunded inside the 14 days: no reward. */
@@ -165,16 +179,23 @@ export async function summary(businessId: string): Promise<Summary> {
     .eq("referrer_business_id", businessId)
     .eq("status", "pending")
     .lte("available_at", new Date().toISOString());
-  const [{ data: biz }, { count: invited }, { data: rewards }, { data: payouts }] = await Promise.all([
-    db.from("businesses").select("referral_code_changed").eq("id", businessId).maybeSingle(),
-    db.from("businesses").select("id", { count: "exact", head: true }).eq("referred_by", businessId),
-    db.from("referral_rewards").select("amount_cents, status").eq("referrer_business_id", businessId),
-    db
-      .from("referral_payouts")
-      .select("amount_cents, status, requested_at, iban")
-      .eq("business_id", businessId)
-      .order("requested_at", { ascending: false }),
-  ]);
+  const [{ data: biz }, { count: invited }, { data: rewards }, { data: payouts }] =
+    await Promise.all([
+      db.from("businesses").select("referral_code_changed").eq("id", businessId).maybeSingle(),
+      db
+        .from("businesses")
+        .select("id", { count: "exact", head: true })
+        .eq("referred_by", businessId),
+      db
+        .from("referral_rewards")
+        .select("amount_cents, status")
+        .eq("referrer_business_id", businessId),
+      db
+        .from("referral_payouts")
+        .select("amount_cents, status, requested_at, iban")
+        .eq("business_id", businessId)
+        .order("requested_at", { ascending: false }),
+    ]);
   const sum = (rows: { amount_cents: number }[] | null | undefined) =>
     (rows ?? []).reduce((s, r) => s + r.amount_cents, 0);
   const pendingCents = sum(rewards?.filter((r) => r.status === "pending"));
@@ -214,7 +235,11 @@ export function validIban(raw: string): string | null {
 export type PayoutResult = "ok" | "low" | "iban" | "name" | "open";
 
 /** Asks SYCRAS for a transfer of the whole available balance. */
-export async function requestPayout(businessId: string, holder: string, rawIban: string): Promise<PayoutResult> {
+export async function requestPayout(
+  businessId: string,
+  holder: string,
+  rawIban: string,
+): Promise<PayoutResult> {
   const name = holder.trim().replace(/\s+/g, " ");
   if (name.length < 3 || name.length > 120) return "name";
   const iban = validIban(rawIban);
@@ -226,6 +251,7 @@ export async function requestPayout(businessId: string, holder: string, rawIban:
   const { error } = await db
     .from("referral_payouts")
     .insert({ business_id: businessId, amount_cents: s.balanceCents, holder_name: name, iban });
+  if (error?.code === "23505") return "open"; // a second tap at the same moment
   if (error) throw error;
   await notifyOwner(businessId, s.balanceCents, name);
   return "ok";

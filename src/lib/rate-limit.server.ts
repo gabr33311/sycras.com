@@ -52,20 +52,12 @@ const RULES: Record<string, Rule> = {
 };
 
 /** The generous limit for everything else, per network. */
+import { requestIp } from "@/lib/client-ip";
+
 const DEFAULT_RULE: Rule = { max: 300, windowSec: MIN };
 
 /** Never limited: signed by Stripe/RevenueCat or by the cron secret, and retried by them. */
 const EXEMPT = ["/api/stripe/", "/api/revenuecat/", "/api/cron/", "/api/whatsapp/"];
-
-function clientIp(request: Request): string {
-  const h = request.headers;
-  return (
-    h.get("cf-connecting-ip") ??
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    h.get("x-real-ip") ??
-    "unknown"
-  );
-}
 
 async function sha(text: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`rl:${text}`));
@@ -158,7 +150,7 @@ export async function rateLimitResponse(
   if (EXEMPT.some((p) => pathname.startsWith(p))) return null;
   const routeKey = serverFnName ? `fn_${serverFnName}` : pathname;
   const strict = RULES[routeKey];
-  const ip = await sha(clientIp(request));
+  const ip = await sha(requestIp(request));
 
   if (!strict) {
     return memoryHit(`ip:${ip}`, DEFAULT_RULE) ? null : tooMany(DEFAULT_RULE);

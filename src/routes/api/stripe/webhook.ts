@@ -47,12 +47,16 @@ export const Route = createFileRoute("/api/stripe/webhook")({
             case "customer.subscription.created":
             case "customer.subscription.updated":
             case "customer.subscription.deleted":
-              await syncSubscription(event.data.object);
+              // Events can arrive out of order: store what Stripe says now, not what the event carried.
+              await syncSubscription(await stripe().subscriptions.retrieve(event.data.object.id));
               break;
             // Invites: the first real payment earns the inviter 10 €; a refund takes it back.
             case "invoice.paid":
             case "charge.refunded": {
-              const obj = event.data.object as { customer?: string | { id: string } | null; amount_paid?: number };
+              const obj = event.data.object as {
+                customer?: string | { id: string } | null;
+                amount_paid?: number;
+              };
               const customer = typeof obj.customer === "string" ? obj.customer : obj.customer?.id;
               if (!customer) break;
               const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

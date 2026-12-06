@@ -28,15 +28,7 @@ export async function hashEmail(email: string): Promise<string> {
     .slice(0, 40);
 }
 
-export function requestIp(request: Request): string {
-  const h = request.headers;
-  return (
-    h.get("cf-connecting-ip") ??
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    h.get("x-real-ip") ??
-    "unknown"
-  );
-}
+export { requestIp } from "@/lib/client-ip";
 
 /** Minutes left of the lock, or 0 when this email and network may try again. */
 export async function lockedFor(emailHash: string, ipHash: string): Promise<number> {

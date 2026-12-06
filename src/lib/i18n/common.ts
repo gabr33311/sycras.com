@@ -52,8 +52,6 @@ export const commonDict: Record<BaseLang, Record<string, string>> = {
     "alerts.email.title": "Avisos por email",
     "alerts.email.desc":
       "Recebe um email em cada marcação nova, pedido, cancelamento ou mudança de hora.",
-    "push.channel": "Marcações",
-    "push.open": "Ver",
     "nav.viewPage": "Ver a minha página",
     "dock.pass": "Passe de partilha",
     "dock.passHint": "Desliza para cima ou mantém premido para o QR",
@@ -111,8 +109,6 @@ export const commonDict: Record<BaseLang, Record<string, string>> = {
     "alerts.email.title": "Email alerts",
     "alerts.email.desc":
       "Get an email for every new booking, request, cancellation or time change.",
-    "push.channel": "Bookings",
-    "push.open": "View",
     "nav.viewPage": "View my page",
     "dock.pass": "Sharing pass",
     "dock.passHint": "Swipe up or hold for the QR code",

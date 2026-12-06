@@ -5,7 +5,6 @@ import {
   sendAppointmentCancelledEmail,
   sendAppointmentConfirmedEmail,
 } from "@/lib/confirmation-email.functions";
-import { haptic } from "@/lib/native";
 
 export type ApptStatus =
   "confirmed" | "completed" | "cancelled" | "no_show" | "pending" | "expired";
@@ -85,8 +84,6 @@ export async function setAppointmentStatus(input: {
     return { ok: false, message: error.message };
   }
 
-  // A light confirmation on the phone (native app only).
-  void haptic(input.status === "cancelled" || input.status === "no_show" ? "warning" : "success");
 
   await supabase.from("appointment_status_history").insert({
     appointment_id: input.id,

@@ -26,7 +26,7 @@ import {
 } from "@/components/landing-sections";
 import { FeatureTabs, Phone, PhoneVideo } from "@/components/landing-tabs";
 import { MobileLanding } from "@/components/landing-mobile";
-import { APP_ON_PLAY, inNativeShell, PLAY_STORE_URL } from "@/lib/app-store";
+import { APP_ON_PLAY, PLAY_STORE_URL } from "@/lib/app-store";
 import { DICT } from "@/lib/prefs-dict";
 import { LANDING_FAQ, landingJsonLd, seo } from "@/lib/seo";
 import { captureUtm, trackEvent } from "@/lib/analytics";
@@ -52,12 +52,6 @@ export const Route = createFileRoute("/")({
 const REGISTER = { mode: "register", next: undefined } as const;
 /** The demo business (see supabase/migrations/20261017140000_demo_page.sql). */
 const DEMO_SLUG = "exemplo";
-/** Inside the old Android shell, "install the app" makes no sense (checked after load: SSR-safe). */
-function useInNativeShell(): boolean {
-  const [native, setNative] = useState(false);
-  useEffect(() => setNative(inNativeShell()), []);
-  return native;
-}
 
 const SIGN_IN = { mode: undefined, next: undefined } as const;
 
@@ -73,7 +67,6 @@ const PLAN_FEATURES = [
 
 function Landing() {
   const { t } = usePrefs();
-  const inApp = useInNativeShell();
   const [yearly, setYearly] = useState(false);
   // Counts clicks on anything tagged data-track (anonymous, no cookies), plus where the visit came from.
   useEffect(() => {
@@ -136,7 +129,6 @@ function Landing() {
         {/* Phones: full-screen pages, one swipe each. Wider screens: the layout below. */}
         <MobileLanding
           demoSlug={DEMO_SLUG}
-          inApp={inApp}
           showPlay={APP_ON_PLAY}
           playUrl={PLAY_STORE_URL}
           planFeatures={PLAN_FEATURES}
@@ -162,7 +154,7 @@ function Landing() {
                 <p className="mt-4 max-w-xl text-[15px] font-medium leading-relaxed text-muted-foreground sm:mx-auto sm:mt-6 sm:text-lg lg:mx-0">
                   {t("lp.subtitle")}
                 </p>
-                <HeroActions inApp={inApp} />
+                <HeroActions />
                 <ul className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] font-semibold text-muted-foreground sm:mt-6 sm:justify-center sm:gap-x-5 lg:justify-start">
                   {(["lp.trust.1", "lp.trust.2", "lp.trust.3"] as const).map((k) => (
                     <li key={k} className="flex items-center gap-1.5">
@@ -324,7 +316,7 @@ function Landing() {
                   >
                     {t("home.cta.create")}
                   </Link>
-                  {APP_ON_PLAY && !inApp ? (
+                  {APP_ON_PLAY ? (
                     <a
                       href={PLAY_STORE_URL}
                       target="_blank"
@@ -352,7 +344,7 @@ function Landing() {
 }
 
 /** The two hero buttons, and the Android app on Google Play under them. */
-function HeroActions({ inApp }: { inApp: boolean }) {
+function HeroActions() {
   const { t } = usePrefs();
   return (
     <>
@@ -362,7 +354,7 @@ function HeroActions({ inApp }: { inApp: boolean }) {
             {t("home.cta.create")}
           </Link>
         </Button>
-        {!inApp && APP_ON_PLAY ? (
+        {APP_ON_PLAY ? (
           <a
             href={PLAY_STORE_URL}
             target="_blank"

@@ -174,7 +174,9 @@ export async function sendDueWhatsAppReminders(): Promise<{ sent: number }> {
     .gt("starts_at", new Date(now + 30 * 60000).toISOString())
     .lte("starts_at", new Date(now + 72 * 3600000).toISOString())
     .eq("businesses.whatsapp_reminders", true)
-    .limit(500);
+    // Soonest first, so the ones due now are never cut off. shortcut: 2000 per run, page it past that.
+    .order("starts_at")
+    .limit(2000);
   if (error) throw error;
   let sent = 0;
   for (const row of (data ?? []) as unknown as {

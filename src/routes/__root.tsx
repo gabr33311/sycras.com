@@ -16,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { SycrasLogo } from "@/components/sycras-logo";
 import { PrefsProvider, usePrefs } from "@/lib/prefs";
-import { initNativeShell } from "@/lib/native";
 
 /** A friendly 404 in the site's look: what happened, and two ways on. */
 function NotFoundComponent() {
@@ -167,11 +166,6 @@ function RootComponent() {
     if (hash.includes("type=recovery") && pathname !== "/reset-password") {
       window.location.replace(`/reset-password${hash}`);
     }
-  }, []);
-
-  // Native app: Android back button, and the splash leaves once the page is ready.
-  useEffect(() => {
-    void initNativeShell();
   }, []);
 
   return (

@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequest, getRequestHeader } from "@tanstack/react-start/server";
+import { getRequest } from "@tanstack/react-start/server";
+import { requestIp } from "./client-ip";
 import { z } from "zod";
 import { canonicalPhone } from "./phone";
 
@@ -12,7 +13,7 @@ const slotsSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
 
-const bookingSchema = z.object({
+export const bookingSchema = z.object({
   businessId: z.string().uuid(),
   serviceId: z.string().uuid(),
   staffId: z.string().uuid().nullable(),
@@ -43,12 +44,7 @@ const tokenSchema = z.object({ token: z.string().trim().length(48) });
 
 function clientIp(): string {
   try {
-    return (
-      getRequestHeader("cf-connecting-ip") ??
-      getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim() ??
-      getRequest().headers.get("x-real-ip") ??
-      "unknown"
-    );
+    return requestIp(getRequest());
   } catch {
     return "unknown";
   }
@@ -109,11 +105,11 @@ export const getAvailableSlots = createServerFn({ method: "GET" })
     return slots.map((s) => ({ time: s.time }));
   });
 
-const waitlistSchema = z.object({
+export const waitlistSchema = z.object({
   businessId: z.string().uuid(),
   serviceId: z.string().uuid(),
   staffId: z.string().uuid().nullable(),
-  date: z.string().regex(/^d{4}-d{2}-d{2}$/),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   email: z.string().trim().email().max(160),
 });
 

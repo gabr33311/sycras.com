@@ -232,13 +232,11 @@ function SideBar({ root }: { root: React.RefObject<HTMLDivElement | null> }) {
  */
 export function MobileLanding({
   demoSlug,
-  inApp,
   showPlay,
   playUrl,
   footer,
 }: {
   demoSlug: string;
-  inApp: boolean;
   showPlay: boolean;
   playUrl: string;
   planFeatures?: readonly string[];
@@ -273,7 +271,7 @@ export function MobileLanding({
             {t("home.cta.create")}
           </Link>
         </Button>
-        {showPlay && !inApp ? (
+        {showPlay ? (
           <a
             href={playUrl}
             target="_blank"
@@ -455,7 +453,7 @@ export function MobileLanding({
           >
             {t("home.cta.create")}
           </Link>
-          {showPlay && !inApp && (
+          {showPlay && (
             <a
               href={playUrl}
               target="_blank"
