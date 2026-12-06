@@ -13,7 +13,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { usePrefs } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
@@ -366,10 +366,11 @@ export function FeatureTabs({ demoSlug }: { demoSlug: string }) {
   const active = tab.id;
   // Each tab stays TAB_MS on screen, then the next one opens; the active pill fills meanwhile.
   // Driven by JS (not a CSS animation) so it also runs with "reduce animations" on.
-  // Paused while the pointer or focus is on it, or while the section is off screen.
+  // Paused only while the section is off screen or the browser tab is hidden.
   const box = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const pill = useRef<HTMLSpanElement>(null);
   const fill = useRef<HTMLSpanElement>(null);
-  const held = useRef(false);
   const onScreen = useRef(false);
   useEffect(() => {
     const el = box.current;
@@ -385,7 +386,7 @@ export function FeatureTabs({ demoSlug }: { demoSlug: string }) {
     let last = performance.now();
     let raf = 0;
     const tick = (now: number) => {
-      if (!held.current && onScreen.current && !document.hidden) elapsed += now - last;
+      if (onScreen.current && !document.hidden) elapsed += now - last;
       last = now;
       if (fill.current) fill.current.style.transform = `scaleX(${Math.min(1, elapsed / TAB_MS)})`;
       if (elapsed >= TAB_MS) setIndex((k) => (k + 1) % tabs.length);
@@ -394,21 +395,67 @@ export function FeatureTabs({ demoSlug }: { demoSlug: string }) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [index, tabs.length]);
-  const hold = (on: boolean) => () => (held.current = on);
+  // The dark pill slides under the active tab (Web Animations: not cut by "reduce animations").
+  useLayoutEffect(() => {
+    const p = pill.current;
+    const b = list.current?.querySelectorAll<HTMLElement>("[role=tab]")[index];
+    if (!p || !b) return;
+    const to = { left: `${b.offsetLeft}px`, top: `${b.offsetTop}px`, width: `${b.offsetWidth}px` };
+    if (!p.style.width) Object.assign(p.style, to);
+    else {
+      const from = { left: p.style.left, top: p.style.top, width: p.style.width };
+      Object.assign(p.style, to);
+      p.animate([from, to], { duration: 480, easing: "cubic-bezier(.3,1.25,.4,1)" });
+    }
+  }, [index]);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    panel.current?.animate(
+      [
+        { opacity: 0, transform: "translateY(14px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 500, easing: "cubic-bezier(.2,.8,.2,1)" },
+    );
+  }, [index]);
+  // Fonts loading or the window resizing move the tabs: put the pill back under the active one.
+  const indexRef = useRef(index);
+  indexRef.current = index;
+  useEffect(() => {
+    const l = list.current;
+    if (!l) return;
+    const ro = new ResizeObserver(() => {
+      const b = l.querySelectorAll<HTMLElement>("[role=tab]")[indexRef.current];
+      if (b && pill.current)
+        Object.assign(pill.current.style, {
+          left: `${b.offsetLeft}px`,
+          top: `${b.offsetTop}px`,
+          width: `${b.offsetWidth}px`,
+        });
+    });
+    l.querySelectorAll("[role=tab]").forEach((b) => ro.observe(b));
+    return () => ro.disconnect();
+  }, []);
 
   return (
-    <div
-      ref={box}
-      onPointerEnter={hold(true)}
-      onPointerLeave={hold(false)}
-      onFocus={hold(true)}
-      onBlur={hold(false)}
-    >
+    <div ref={box}>
       <div
+        ref={list}
         role="tablist"
         aria-label={t("lp.show.title")}
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0"
+        className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0"
       >
+        <span
+          ref={pill}
+          aria-hidden
+          className="absolute h-11 overflow-hidden rounded-full bg-foreground/40"
+        >
+          <span
+            ref={fill}
+            className="absolute inset-0 origin-left bg-foreground"
+            style={{ transform: "scaleX(0)" }}
+          />
+        </span>
         {tabs.map((x, i) => (
           <button
             key={x.id}
@@ -419,19 +466,12 @@ export function FeatureTabs({ demoSlug }: { demoSlug: string }) {
             aria-controls="painel-funcionalidade"
             onClick={() => setIndex(i)}
             className={cn(
-              "relative inline-flex h-11 shrink-0 items-center gap-2 overflow-hidden rounded-full px-4 text-sm font-bold transition-colors",
+              "relative inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-bold transition-colors",
               x.id === active
-                ? "bg-foreground text-background"
-                : "border border-border bg-card text-muted-foreground hover:text-foreground",
+                ? "border-transparent text-background"
+                : "border-border bg-card text-muted-foreground hover:text-foreground",
             )}
           >
-            {x.id === active ? (
-              <span
-                ref={fill}
-                aria-hidden
-                className="absolute inset-0 origin-left scale-x-0 bg-white/30 dark:bg-black/25"
-              />
-            ) : null}
             <x.icon className="relative size-4" />
             <span className="relative">{t(`${x.key}.kicker`).split("·").pop()?.trim()}</span>
           </button>
@@ -443,7 +483,8 @@ export function FeatureTabs({ demoSlug }: { demoSlug: string }) {
         role="tabpanel"
         aria-labelledby={`tab-${tab.id}`}
         key={tab.id}
-        className="animate-enter mt-6 grid items-center gap-6 md:mt-8 md:grid-cols-2 md:gap-14"
+        ref={panel}
+        className="mt-6 grid items-center gap-6 md:mt-8 md:grid-cols-2 md:gap-14"
       >
         <div>{tab.visual()}</div>
         <div className="text-center md:text-left">

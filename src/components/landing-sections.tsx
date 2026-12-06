@@ -11,7 +11,7 @@ import {
   Waves,
   X,
 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { PrefsToggles } from "@/components/prefs-toggles";
 import { Button } from "@/components/ui/button";
@@ -323,22 +323,43 @@ export function CalculatorCard({ bare = false }: { bare?: boolean }) {
 }
 
 /** The kinds of business, as one row of small chips (under the hero). */
-export function WhoChips({ wrap = false }: { wrap?: boolean }) {
+export function WhoChips() {
   const { t } = usePrefs();
+  // One business at a time gets the spotlight, so the row reads as "any of these".
+  const [k, setK] = useState(0);
+  const icons = useRef<(SVGSVGElement | null)[]>([]);
+  useEffect(() => {
+    const id = window.setInterval(() => setK((n) => (n + 1) % WHO.length), 1800);
+    return () => window.clearInterval(id);
+  }, []);
+  useEffect(() => {
+    icons.current[k]?.animate(
+      [
+        { transform: "scale(1)" },
+        { transform: "scale(1.3) rotate(-10deg)" },
+        { transform: "scale(1)" },
+      ],
+      { duration: 600, easing: "cubic-bezier(.3,1.4,.5,1)" },
+    );
+  }, [k]);
   return (
-    <ul
-      className={cn(
-        wrap
-          ? "flex flex-wrap justify-center gap-2"
-          : "-mx-4 flex gap-x-5 gap-y-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 lg:justify-start",
-      )}
-    >
-      {WHO.map((w) => (
+    <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-0.5 gap-y-2 xl:flex-nowrap">
+      {WHO.map((w, i) => (
         <li
           key={w.key}
-          className="inline-flex shrink-0 items-center gap-1.5 text-[15px] font-semibold text-muted-foreground"
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[15px] font-semibold transition-colors duration-500",
+            i === k ? "bg-card text-foreground shadow-sm" : "text-muted-foreground",
+          )}
         >
-          <w.icon className="size-4 text-foreground/70" aria-hidden />
+          <w.icon
+            ref={(el) => {
+              icons.current[i] = el;
+            }}
+            className={cn("size-[18px]", i === k ? "text-brand-ink" : "text-foreground/60")}
+            strokeWidth={2.2}
+            aria-hidden
+          />
           {t(w.key)}
         </li>
       ))}
@@ -531,4 +552,57 @@ export function SiteFooter({ anchor = "#" }: { anchor?: string }) {
       </div>
     </footer>
   );
+}
+
+/**
+ * Blocks of the page fade and rise in as they scroll into view, and fade out as they leave.
+ * Web Animations, so it still runs when the system asks for reduced animations
+ * (the CSS ones are cut there).
+ */
+export function useScrollReveal(root: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const els = root.current?.querySelectorAll<HTMLElement>(
+      "section > div > *:not([aria-hidden]), section#perguntas > *",
+    );
+    if (!els?.length) return;
+    const hidden = (up: boolean) => ({
+      opacity: 0,
+      transform: `translateY(${up ? -24 : 32}px) scale(.98)`,
+    });
+    const shown = new WeakSet<Element>();
+    els.forEach((el) => Object.assign(el.style, hidden(false)));
+    const io = new IntersectionObserver(
+      (entries) => {
+        let n = 0;
+        for (const e of entries) {
+          const el = e.target as HTMLElement;
+          const on = e.intersectionRatio > 0.12;
+          if (on === shown.has(el)) continue;
+          if (on) {
+            shown.add(el);
+            el.animate(
+              { opacity: 1, transform: "none" },
+              {
+                duration: 700,
+                delay: n++ * 90,
+                easing: "cubic-bezier(.2,.8,.2,1)",
+                fill: "forwards",
+              },
+            );
+          } else {
+            shown.delete(el);
+            // Leaving over the top drifts up; leaving at the bottom sinks back down.
+            el.animate(hidden(e.boundingClientRect.top < 0), {
+              duration: 450,
+              easing: "ease-in",
+              fill: "forwards",
+            });
+          }
+        }
+      },
+      { threshold: [0, 0.12, 0.3] },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [root]);
 }

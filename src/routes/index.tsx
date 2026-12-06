@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +24,7 @@ import {
   SiteFooter,
   Testimonials,
   WhoChips,
+  useScrollReveal,
 } from "@/components/landing-sections";
 import { FeatureTabs, Phone, PhoneDiario } from "@/components/landing-tabs";
 import { MobileLanding } from "@/components/landing-mobile";
@@ -69,6 +70,8 @@ const PLAN_FEATURES = [
 function Landing() {
   const { t } = usePrefs();
   const [yearly, setYearly] = useState(false);
+  const desk = useRef<HTMLDivElement>(null);
+  useScrollReveal(desk);
   // Counts clicks on anything tagged data-track (anonymous, no cookies), plus where the visit came from.
   useEffect(() => {
     captureUtm();
@@ -140,7 +143,7 @@ function Landing() {
           planFeatures={PLAN_FEATURES}
           footer={<SiteFooter anchor="#m-" />}
         />
-        <div className="hidden md:block">
+        <div ref={desk} className="hidden md:block">
           {/* Hero: the promise, the buttons and the app as it is today. */}
           <section className="relative">
             <div
@@ -207,9 +210,17 @@ function Landing() {
                 </div>
               </div>
             </div>
-            <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
-              <p className="mb-3 text-left text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground sm:text-center lg:text-left">
-                {t("lp.who.sub")}
+            <div className="mx-auto max-w-6xl px-6 pb-14 text-center">
+              <p className="flex items-center justify-center gap-4 text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+                <span
+                  aria-hidden
+                  className="h-px w-14 bg-gradient-to-r from-transparent to-border"
+                />
+                {t("lp.who.sub").replace(/\.$/, "")}
+                <span
+                  aria-hidden
+                  className="h-px w-14 bg-gradient-to-l from-transparent to-border"
+                />
               </p>
               <WhoChips />
             </div>
@@ -272,7 +283,7 @@ function Landing() {
           <FounderNote />
 
           {/* Final call */}
-          <section className="px-4 pb-16 sm:px-6 sm:pb-24">
+          <section className="px-4 pb-10 sm:px-6 sm:pb-12">
             <div className="mx-auto grid max-w-5xl items-center gap-8 overflow-hidden rounded-[2rem] bg-neutral-950 px-6 py-12 text-white sm:px-12 md:grid-cols-[1.4fr_1fr] dark:bg-neutral-900">
               <div className="text-center md:text-left">
                 <h2 className="font-classic text-4xl font-semibold leading-tight sm:text-5xl">
@@ -323,7 +334,7 @@ function Landing() {
           {/* Questions, last: the answers people look for before they sign up. */}
           <section
             id="perguntas"
-            className="scroll-mt-20 mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24"
+            className="scroll-mt-20 mx-auto max-w-2xl px-4 pb-16 pt-2 sm:px-6 sm:pb-24"
           >
             <SectionTitle>{t("lp.faq.title")}</SectionTitle>
             <Accordion type="single" collapsible className="mt-8">
