@@ -55,6 +55,7 @@ export const fr: Record<string, string> = {
   "lp.who.6": "Kinésithérapie",
   "lp.who.7": "Coachs sportifs",
   "lp.who.8": "Tatouage",
+  "lp.who.for": "Pensé pour",
   "lp.who.more": "Et tout autre service sur rendez-vous.",
   "lp.calc.title": "Combien te coûtent les absences ?",
   "lp.calc.sub": "Adapte les valeurs à ton cas.",
@@ -62,7 +63,8 @@ export const fr: Record<string, string> = {
   "lp.calc.price": "Prix moyen d'une prestation",
   "lp.calc.lost": "Tu perds chaque mois",
   "lp.calc.year": "Sur un an, ça fait {x}.",
-  "lp.calc.pro": "SYCRAS Pro coûte 19 € par mois. Les rappels automatiques et l'acompte optionnel aident à ne pas laisser ces créneaux vides.",
+  "lp.calc.pro":
+    "SYCRAS Pro coûte 19 € par mois. Les rappels automatiques et l'acompte optionnel aident à ne pas laisser ces créneaux vides.",
   "lp.price.monthly": "Mensuel",
   "lp.price.yearly": "Annuel",
   "lp.price.save": "Économise 48 €",
@@ -74,11 +76,14 @@ export const fr: Record<string, string> = {
   "lp.foot.demo": "Voir une page d'exemple",
   "lp.foot.android": "App Android",
   "lp.faq.7.q": "Que se passe à la fin des 14 jours gratuits ?",
-  "lp.faq.7.a": "Tu choisis le plan Pro : 19 € par mois, ou 180 € par an (15 € par mois). Sans abonnement, la page n'accepte plus de réservations, mais rien n'est perdu : tes données sont conservées et reviennent dès que tu t'abonnes.",
+  "lp.faq.7.a":
+    "Tu choisis le plan Pro : 19 € par mois, ou 180 € par an (15 € par mois). Sans abonnement, la page n'accepte plus de réservations, mais rien n'est perdu : tes données sont conservées et reviennent dès que tu t'abonnes.",
   "lp.faq.8.q": "Puis-je résilier quand je veux ?",
-  "lp.faq.8.a": "Oui, sans engagement. Tu résilies dans Commerce → SYCRAS Pro → Gérer l'abonnement et tu gardes tout jusqu'à la fin de la période payée.",
+  "lp.faq.8.a":
+    "Oui, sans engagement. Tu résilies dans Commerce → SYCRAS Pro → Gérer l'abonnement et tu gardes tout jusqu'à la fin de la période payée.",
   "lp.faq.9.q": "Les données de mes clients sont-elles en sécurité ?",
-  "lp.faq.9.a": "Oui. Elles sont stockées sur des serveurs dans l'Union européenne, traitées selon le RGPD, et ne sont jamais vendues ni utilisées pour la publicité.",
+  "lp.faq.9.a":
+    "Oui. Elles sont stockées sur des serveurs dans l'Union européenne, traitées selon le RGPD, et ne sont jamais vendues ni utilisées pour la publicité.",
   "tr.in.title": "Inclus dans les 14 jours gratuits",
   "tr.in.page": "Ta page de réservation en ligne",
   "tr.in.calendar": "Agenda et réservations illimitées",

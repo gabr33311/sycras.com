@@ -55,6 +55,7 @@ export const de: Record<string, string> = {
   "lp.who.6": "Physiotherapie",
   "lp.who.7": "Personal Trainer",
   "lp.who.8": "Tattoo-Studios",
+  "lp.who.for": "Gemacht für",
   "lp.who.more": "Und jeder andere Service mit festem Termin.",
   "lp.calc.title": "Was kosten dich No-Shows?",
   "lp.calc.sub": "Passe die Werte an dein Geschäft an.",
@@ -62,7 +63,8 @@ export const de: Record<string, string> = {
   "lp.calc.price": "Durchschnittspreis pro Service",
   "lp.calc.lost": "Du verlierst pro Monat",
   "lp.calc.year": "Im Jahr sind das {x}.",
-  "lp.calc.pro": "SYCRAS Pro kostet 19 € im Monat. Automatische Erinnerungen und die optionale Anzahlung helfen, dass diese Termine nicht leer bleiben.",
+  "lp.calc.pro":
+    "SYCRAS Pro kostet 19 € im Monat. Automatische Erinnerungen und die optionale Anzahlung helfen, dass diese Termine nicht leer bleiben.",
   "lp.price.monthly": "Monatlich",
   "lp.price.yearly": "Jährlich",
   "lp.price.save": "Spare 48 €",
@@ -74,11 +76,14 @@ export const de: Record<string, string> = {
   "lp.foot.demo": "Beispielseite ansehen",
   "lp.foot.android": "Android-App",
   "lp.faq.7.q": "Was passiert, wenn die 14 Gratistage vorbei sind?",
-  "lp.faq.7.a": "Du wählst den Pro-Plan: 19 € im Monat oder 180 € im Jahr (15 € im Monat). Ohne Abo nimmt deine Seite keine Buchungen mehr an, aber nichts geht verloren: Deine Daten bleiben gespeichert und sind nach dem Abschluss wieder da.",
+  "lp.faq.7.a":
+    "Du wählst den Pro-Plan: 19 € im Monat oder 180 € im Jahr (15 € im Monat). Ohne Abo nimmt deine Seite keine Buchungen mehr an, aber nichts geht verloren: Deine Daten bleiben gespeichert und sind nach dem Abschluss wieder da.",
   "lp.faq.8.q": "Kann ich jederzeit kündigen?",
-  "lp.faq.8.a": "Ja, ohne Bindung. Du kündigst unter Geschäft → SYCRAS Pro → Abo verwalten und behältst alles bis zum Ende des bezahlten Zeitraums.",
+  "lp.faq.8.a":
+    "Ja, ohne Bindung. Du kündigst unter Geschäft → SYCRAS Pro → Abo verwalten und behältst alles bis zum Ende des bezahlten Zeitraums.",
   "lp.faq.9.q": "Sind die Daten meiner Kunden sicher?",
-  "lp.faq.9.a": "Ja. Sie liegen auf Servern in der Europäischen Union, werden nach der DSGVO behandelt und nie verkauft oder für Werbung genutzt.",
+  "lp.faq.9.a":
+    "Ja. Sie liegen auf Servern in der Europäischen Union, werden nach der DSGVO behandelt und nie verkauft oder für Werbung genutzt.",
   "tr.in.title": "In den 14 Gratistagen",
   "tr.in.page": "Deine Online-Buchungsseite",
   "tr.in.calendar": "Kalender und unbegrenzte Buchungen",

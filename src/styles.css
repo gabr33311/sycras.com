@@ -1554,3 +1554,20 @@ select,
   outline-offset: 4px;
   border-radius: 999px;
 }
+
+/* Landing: every other section sits on a slightly darker cream that fades in and out at its
+   edges, so moving from one block to the next is a soft change of tone, never a hard line. */
+@utility lp-band {
+  --lp-band: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  background: linear-gradient(
+    to bottom,
+    var(--background),
+    var(--lp-band) 160px,
+    var(--lp-band) calc(100% - 160px),
+    var(--background)
+  );
+}
+@utility lp-band-end {
+  --lp-band: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  background: linear-gradient(to bottom, var(--background), var(--lp-band) 160px);
+}

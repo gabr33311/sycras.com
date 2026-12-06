@@ -1367,16 +1367,17 @@ function BusinessHero({
         </div>
       )}
 
-      {/* The map first and largest, then the photos: one strip that slides sideways. */}
+      {/* One row as tall as the map: the map on the left (all the width when there are no
+        photos), the photos on the right, fitted into a mosaic whatever their number. */}
       {(map || business.gallery.length > 0 || mapHref) && (
-        <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0">
+        <div className="mt-4 flex h-44 gap-2 sm:h-48">
           {map ? (
             <a
               href={map.directions}
               target="_blank"
               rel="noreferrer"
               aria-label={`${t("bk.map.go")}: ${map.label}`}
-              className="relative block h-40 w-[68%] shrink-0 overflow-hidden rounded-2xl bg-muted transition-transform active:scale-[0.99] lg:w-[60%]"
+              className="relative block h-full min-w-0 flex-1 overflow-hidden rounded-2xl bg-muted transition-transform active:scale-[0.99]"
             >
               <ShopMapTiles lat={map.lat} lng={map.lng} dark={theme === "dark"} />
               <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pb-2.5 pt-6 text-white">
@@ -1393,7 +1394,7 @@ function BusinessHero({
               href={mapHref}
               target="_blank"
               rel="noreferrer"
-              className="flex h-40 w-[68%] shrink-0 flex-col justify-end rounded-2xl bg-muted p-3 lg:w-[60%]"
+              className="flex h-full min-w-0 flex-1 flex-col justify-end rounded-2xl bg-muted p-3"
             >
               <MapPin className="size-5 text-brand-ink" />
               <span className="mt-1 block truncate text-[13px] font-bold">{place}</span>
@@ -1401,7 +1402,11 @@ function BusinessHero({
             </a>
           ) : null}
           {business.gallery.length > 0 && (
-            <ShopPhotos photos={business.gallery} name={business.name} />
+            <ShopPhotos
+              photos={business.gallery}
+              name={business.name}
+              className={map || mapHref ? "w-[44%] shrink-0" : "flex-1"}
+            />
           )}
         </div>
       )}
@@ -1537,8 +1542,20 @@ function ShopMapTiles({ lat, lng, dark }: { lat: number; lng: number; dark: bool
   );
 }
 
-/** Photos of the shop: a strip of thumbnails, each one opens full screen (arrows, swipe-free). */
-function ShopPhotos({ photos, name }: { photos: string[]; name: string }) {
+/**
+ * Photos of the shop as a mosaic that fills its box (the height of the map): 1 photo whole,
+ * 2 one above the other, 3 one big and two small, 4 or more a 2×2 with "+N" on the last.
+ * Each one opens full screen (arrows, swipe-free).
+ */
+function ShopPhotos({
+  photos,
+  name,
+  className,
+}: {
+  photos: string[];
+  name: string;
+  className?: string;
+}) {
   const { t } = usePrefs();
   const [open, setOpen] = useState<number | null>(null);
   useEffect(() => {
@@ -1554,18 +1571,37 @@ function ShopPhotos({ photos, name }: { photos: string[]; name: string }) {
   }, [open, photos.length]);
   return (
     <>
-      <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] lg:grid lg:grid-cols-4 lg:overflow-visible">
-        {photos.map((src, i) => (
-          <button
-            key={src}
-            type="button"
-            onClick={() => setOpen(i)}
-            aria-label={`${t("bk.photos.open")} ${i + 1}`}
-            className="aspect-square w-24 shrink-0 overflow-hidden rounded-xl border border-border bg-muted transition-transform active:scale-[0.97] sm:w-28 lg:w-auto"
-          >
-            <img src={src} alt="" loading="lazy" className="size-full object-cover" />
-          </button>
-        ))}
+      <div
+        className={cn(
+          "grid h-full min-w-0 gap-2",
+          photos.length === 1 && "grid-cols-1 grid-rows-1",
+          photos.length === 2 && "grid-cols-1 grid-rows-2",
+          photos.length >= 3 && "grid-cols-2 grid-rows-2",
+          className,
+        )}
+      >
+        {photos.slice(0, 4).map((src, i) => {
+          const more = i === 3 ? photos.length - 4 : 0;
+          return (
+            <button
+              key={src}
+              type="button"
+              onClick={() => setOpen(i)}
+              aria-label={`${t("bk.photos.open")} ${i + 1}`}
+              className={cn(
+                "relative min-h-0 overflow-hidden rounded-xl bg-muted transition-transform active:scale-[0.97]",
+                photos.length === 3 && i === 0 && "row-span-2",
+              )}
+            >
+              <img src={src} alt="" loading="lazy" className="size-full object-cover" />
+              {more > 0 && (
+                <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-lg font-bold text-white">
+                  +{more}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
       {open !== null && (
         <div

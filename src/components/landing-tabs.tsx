@@ -13,7 +13,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { usePrefs } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
@@ -190,8 +190,8 @@ function BrowserShot() {
       <img
         src="/landing/v2/pagina-web.webp"
         alt=""
-        width={1180}
-        height={470}
+        width={1560}
+        height={621}
         loading="lazy"
         decoding="async"
         className="block h-60 w-full object-cover object-left-top sm:h-auto"
@@ -368,8 +368,6 @@ export function FeatureTabs({ demoSlug }: { demoSlug: string }) {
   // Driven by JS (not a CSS animation) so it also runs with "reduce animations" on.
   // Paused only while the section is off screen or the browser tab is hidden.
   const box = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLDivElement>(null);
-  const pill = useRef<HTMLSpanElement>(null);
   const fill = useRef<HTMLSpanElement>(null);
   const onScreen = useRef(false);
   useEffect(() => {
@@ -395,19 +393,6 @@ export function FeatureTabs({ demoSlug }: { demoSlug: string }) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [index, tabs.length]);
-  // The dark pill slides under the active tab (Web Animations: not cut by "reduce animations").
-  useLayoutEffect(() => {
-    const p = pill.current;
-    const b = list.current?.querySelectorAll<HTMLElement>("[role=tab]")[index];
-    if (!p || !b) return;
-    const to = { left: `${b.offsetLeft}px`, top: `${b.offsetTop}px`, width: `${b.offsetWidth}px` };
-    if (!p.style.width) Object.assign(p.style, to);
-    else {
-      const from = { left: p.style.left, top: p.style.top, width: p.style.width };
-      Object.assign(p.style, to);
-      p.animate([from, to], { duration: 480, easing: "cubic-bezier(.3,1.25,.4,1)" });
-    }
-  }, [index]);
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     panel.current?.animate(
@@ -418,44 +403,13 @@ export function FeatureTabs({ demoSlug }: { demoSlug: string }) {
       { duration: 500, easing: "cubic-bezier(.2,.8,.2,1)" },
     );
   }, [index]);
-  // Fonts loading or the window resizing move the tabs: put the pill back under the active one.
-  const indexRef = useRef(index);
-  indexRef.current = index;
-  useEffect(() => {
-    const l = list.current;
-    if (!l) return;
-    const ro = new ResizeObserver(() => {
-      const b = l.querySelectorAll<HTMLElement>("[role=tab]")[indexRef.current];
-      if (b && pill.current)
-        Object.assign(pill.current.style, {
-          left: `${b.offsetLeft}px`,
-          top: `${b.offsetTop}px`,
-          width: `${b.offsetWidth}px`,
-        });
-    });
-    l.querySelectorAll("[role=tab]").forEach((b) => ro.observe(b));
-    return () => ro.disconnect();
-  }, []);
-
   return (
     <div ref={box}>
       <div
-        ref={list}
         role="tablist"
         aria-label={t("lp.show.title")}
-        className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0"
+        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0"
       >
-        <span
-          ref={pill}
-          aria-hidden
-          className="absolute h-11 overflow-hidden rounded-full bg-foreground/40"
-        >
-          <span
-            ref={fill}
-            className="absolute inset-0 origin-left bg-foreground"
-            style={{ transform: "scaleX(0)" }}
-          />
-        </span>
         {tabs.map((x, i) => (
           <button
             key={x.id}
@@ -466,12 +420,21 @@ export function FeatureTabs({ demoSlug }: { demoSlug: string }) {
             aria-controls="painel-funcionalidade"
             onClick={() => setIndex(i)}
             className={cn(
-              "relative inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-bold transition-colors",
+              "relative inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-bold",
               x.id === active
-                ? "border-transparent text-background"
+                ? "overflow-hidden border-transparent bg-foreground/45 text-background"
                 : "border-border bg-card text-muted-foreground hover:text-foreground",
             )}
           >
+            {/* The time left on this tab, filling the pill in place (it never slides). */}
+            {x.id === active && (
+              <span
+                ref={fill}
+                aria-hidden
+                className="absolute inset-0 origin-left bg-foreground"
+                style={{ transform: "scaleX(0)" }}
+              />
+            )}
             <x.icon className="relative size-4" />
             <span className="relative">{t(`${x.key}.kicker`).split("·").pop()?.trim()}</span>
           </button>
@@ -487,14 +450,14 @@ export function FeatureTabs({ demoSlug }: { demoSlug: string }) {
         className="mt-6 grid items-center gap-6 md:mt-8 md:grid-cols-2 md:gap-14"
       >
         <div>{tab.visual()}</div>
-        <div className="text-center md:text-left">
+        <div className="text-center">
           <h3 className="font-classic text-[2rem] font-semibold leading-[1.1] tracking-[-0.01em] sm:text-[2.6rem]">
             {t(`${tab.key}.title`)}
           </h3>
-          <p className="mx-auto mt-4 max-w-md text-base font-medium leading-relaxed text-muted-foreground md:mx-0">
+          <p className="mx-auto mt-4 max-w-md text-base font-medium leading-relaxed text-muted-foreground">
             {t(`${tab.key}.body`)}
           </p>
-          <ul className="mx-auto mt-6 max-w-md space-y-3 text-left md:mx-0">
+          <ul className="mx-auto mt-6 w-fit max-w-md space-y-3 text-left">
             {Array.from({ length: tab.points }, (_, i) => `${tab.key}.${i + 1}`).map((k) => (
               <li key={k} className="flex items-start gap-3 text-[15px] font-semibold leading-snug">
                 <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-brand text-white">

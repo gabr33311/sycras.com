@@ -52,7 +52,7 @@ function Page({
       aria-label={label}
       data-page
       className={cn(
-        "snap-page flex h-[calc(100dvh-4rem)] flex-col items-center overflow-hidden px-6 pb-[clamp(0.75rem,2.5dvh,1.5rem)] pt-[clamp(1rem,3.5dvh,2rem)] text-center",
+        "snap-page flex h-[calc(100dvh-4rem)] flex-col items-center justify-center-safe overflow-hidden px-7 pb-[calc(clamp(1rem,3dvh,1.75rem)+env(safe-area-inset-bottom))] pt-[clamp(0.75rem,2.5dvh,1.5rem)] text-center",
         className,
       )}
     >
@@ -67,9 +67,9 @@ function Page({
  */
 function Shot({ src, alt = "" }: { src: string; alt?: string }) {
   return (
-    <div className="flex min-h-0 w-full flex-1 items-center justify-center py-3">
+    <div className="flex min-h-0 w-full shrink items-center justify-center py-[clamp(0.5rem,2dvh,1rem)]">
       <div
-        className="h-full max-h-[460px] overflow-hidden rounded-[1.1rem] border-[4px] border-neutral-900 bg-neutral-900 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.5)] dark:border-neutral-700"
+        className="h-[min(44dvh,380px)] overflow-hidden rounded-[1.1rem] border-[4px] border-neutral-900 bg-neutral-900 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.5)] dark:border-neutral-700"
         style={{ aspectRatio: "640 / 1327" }}
       >
         <img
@@ -105,7 +105,7 @@ function Trio() {
     />
   );
   return (
-    <div className="relative min-h-0 w-full flex-1 py-3">
+    <div className="relative my-[clamp(0.5rem,2dvh,1rem)] h-[min(34dvh,300px)] w-full shrink-0">
       <div
         className={cn(frame, "left-[4%] h-[78%] -translate-y-1/2 -rotate-[7deg] opacity-90")}
         style={{ aspectRatio: "640 / 1327" }}
@@ -253,19 +253,19 @@ export function MobileLanding({
 
       {/* 1. The promise, one button, the app, and the swipe hint — all on one screen. */}
       <Page label={t("lp.title.a")}>
-        <h1 className="font-classic text-[clamp(1.75rem,5.2dvh,2.4rem)] font-semibold leading-[1.05] tracking-[-0.02em]">
+        <h1 className="font-classic text-[clamp(1.5rem,4.3dvh,2rem)] font-semibold leading-[1.05] tracking-[-0.02em]">
           {t("lp.title.a")}
           <br />
           <span className="text-brand-ink">{t("lp.title.b")}</span>
         </h1>
-        <p className="mt-[clamp(0.4rem,1.5dvh,0.75rem)] line-clamp-3 max-w-sm text-[clamp(13px,1.9dvh,15px)] [@media(max-height:640px)]:line-clamp-2 font-medium leading-relaxed text-muted-foreground">
+        <p className="mt-[clamp(0.4rem,1.5dvh,0.75rem)] max-w-sm text-[13px] font-medium leading-relaxed text-muted-foreground">
           {t("lp.subtitle")}
         </p>
         <Button
           asChild
           size="lg"
           variant="brand"
-          className="mt-[clamp(0.6rem,2dvh,1rem)] h-[clamp(2.75rem,6.5dvh,3rem)] w-full max-w-sm shrink-0 rounded-full"
+          className="mt-[clamp(0.6rem,2dvh,1rem)] h-11 w-full max-w-xs shrink-0 rounded-full text-[15px]"
         >
           <Link to="/auth" search={REGISTER} data-track="cta_hero">
             {t("home.cta.create")}
@@ -277,7 +277,7 @@ export function MobileLanding({
             target="_blank"
             rel="noreferrer"
             data-track="play_click"
-            className="mt-2 inline-flex h-[clamp(2.75rem,6.5dvh,3rem)] w-full max-w-sm shrink-0 items-center justify-center gap-2.5 rounded-full bg-foreground text-base font-bold text-background"
+            className="mt-2 inline-flex h-11 w-full max-w-xs shrink-0 items-center justify-center gap-2.5 rounded-full bg-foreground text-[15px] font-bold text-background"
           >
             <PlayMark className="size-5" />
             {t("lp.play")}
@@ -287,11 +287,11 @@ export function MobileLanding({
           to="/$slug"
           params={{ slug: "exemplo" }}
           data-track="demo_hero"
-          className="mt-2 inline-flex shrink-0 items-center gap-1 text-[14px] font-bold text-brand-ink"
+          className="mt-2 inline-flex shrink-0 items-center gap-1 text-[13px] font-bold text-brand-ink"
         >
           {t("lp.try")} →
         </Link>
-        <ul className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[12px] font-semibold text-muted-foreground">
+        <ul className="mt-1.5 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px] font-semibold text-muted-foreground">
           {(["lp.trust.1", "lp.trust.2", "lp.trust.3"] as const).map((k) => (
             <li key={k} className="flex items-center gap-1">
               <Check className="size-3.5 text-brand-ink" strokeWidth={2.6} />
@@ -300,34 +300,34 @@ export function MobileLanding({
           ))}
         </ul>
         <Trio />
-        <span className="inline-flex shrink-0 flex-col items-center text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+        <span className="inline-flex shrink-0 flex-col items-center text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
           {t("lp.m.swipe")}
           <ChevronDown className="size-4 animate-bounce motion-reduce:animate-none" />
         </span>
       </Page>
 
       {/* 2. Who it is for: big tiles that fill the screen. */}
-      <Page label={t("lp.who.title")} className="justify-center">
-        <h2 className="font-classic text-[clamp(1.7rem,4.8dvh,2.35rem)] font-semibold leading-tight">
+      <Page label={t("lp.who.title")}>
+        <h2 className="font-classic text-[clamp(1.5rem,4dvh,1.9rem)] font-semibold leading-tight">
           {t("lp.who.title")}
         </h2>
-        <p className="mt-2 max-w-xs text-[15px] font-medium text-muted-foreground">
+        <p className="mt-1.5 max-w-xs text-[13px] font-medium text-muted-foreground">
           {t("lp.who.sub")}
         </p>
-        <ul className="mt-[clamp(0.75rem,3dvh,1.5rem)] grid w-full max-w-sm grid-cols-2 gap-[clamp(0.4rem,1.2dvh,0.65rem)]">
+        <ul className="mt-[clamp(0.75rem,3dvh,1.5rem)] grid w-full max-w-xs grid-cols-2 gap-[clamp(0.35rem,1dvh,0.5rem)]">
           {WHO.map((w) => (
             <li
               key={w.key}
-              className="flex flex-col items-center justify-center gap-[clamp(0.3rem,1dvh,0.5rem)] rounded-2xl bg-card px-2 py-[clamp(0.55rem,2dvh,1.1rem)] shadow-[var(--shadow-soft)]"
+              className="flex flex-col items-center justify-center gap-[clamp(0.3rem,1dvh,0.5rem)] rounded-2xl bg-card px-2 py-[clamp(0.45rem,1.5dvh,0.8rem)] shadow-[var(--shadow-soft)]"
             >
-              <span className="flex size-[clamp(2rem,5dvh,2.6rem)] items-center justify-center rounded-xl bg-foreground text-background">
-                <w.icon className="size-5" />
+              <span className="flex size-[clamp(1.75rem,4dvh,2.1rem)] items-center justify-center rounded-lg bg-foreground text-background">
+                <w.icon className="size-4" />
               </span>
-              <span className="text-[14px] font-bold">{t(w.key)}</span>
+              <span className="text-[13px] font-bold">{t(w.key)}</span>
             </li>
           ))}
         </ul>
-        <p className="mt-5 text-sm font-semibold text-muted-foreground">{t("lp.who.more")}</p>
+        <p className="mt-3 text-[12px] font-semibold text-muted-foreground">{t("lp.who.more")}</p>
       </Page>
 
       {/* 3–8. One page per feature: title, the real screen, two short lines. */}
@@ -339,19 +339,22 @@ export function MobileLanding({
               <f.icon className="size-3.5" />
               {label}
             </p>
-            <h2 className="mt-2 max-w-sm shrink-0 font-classic text-[clamp(1.4rem,4dvh,1.85rem)] font-semibold leading-[1.12]">
+            <h2 className="mt-2 max-w-sm shrink-0 font-classic text-[clamp(1.25rem,3.4dvh,1.6rem)] font-semibold leading-[1.12]">
               {t(`${f.key}.title`)}
             </h2>
             {f.shot ? (
               <Shot src={f.shot} />
             ) : (
-              <div className="flex min-h-0 w-full flex-1 items-center justify-center py-3">
-                <div className="w-full max-w-[300px] origin-center scale-[0.9]">{f.visual()}</div>
+              <div className="flex min-h-0 w-full shrink items-center justify-center py-[clamp(0.5rem,2dvh,1rem)]">
+                <div className="w-full max-w-[280px] origin-center scale-[0.85]">{f.visual()}</div>
               </div>
             )}
             <ul className="max-w-sm shrink-0 space-y-1">
-              {[1, 2].map((n) => (
-                <li key={n} className="text-[14px] font-semibold leading-snug">
+              {[1].map((n) => (
+                <li
+                  key={n}
+                  className="text-[13px] font-semibold leading-snug text-muted-foreground"
+                >
                   {t(`${f.key}.${n}`)}
                 </li>
               ))}
@@ -367,19 +370,19 @@ export function MobileLanding({
         label={t("home.nav.pricing")}
         className="justify-center-safe overflow-y-auto"
       >
-        <h2 className="font-classic text-[clamp(1.6rem,4.4dvh,2.1rem)] font-semibold leading-tight">
+        <h2 className="font-classic text-[clamp(1.4rem,3.8dvh,1.8rem)] font-semibold leading-tight">
           {t("home.pricing.title")}
         </h2>
         <div className="mt-4">
           <BillingToggle yearly={yearly} onChange={setYearly} />
         </div>
-        <div className="mt-4 w-full max-w-sm rounded-3xl bg-card p-6 shadow-[var(--shadow-soft)]">
+        <div className="mt-3 w-full max-w-xs rounded-3xl bg-card p-5 shadow-[var(--shadow-soft)]">
           <span className="inline-flex rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand-ink">
             {t("lp.price.trial")}
           </span>
           <p className="mt-3 text-sm font-bold">SYCRAS Pro</p>
           <p className="mt-1 flex items-baseline justify-center gap-1">
-            <span className="text-6xl font-bold tracking-[-0.04em]">{yearly ? "15" : "19"} €</span>
+            <span className="text-5xl font-bold tracking-[-0.04em]">{yearly ? "15" : "19"} €</span>
             <span className="text-lg font-semibold text-muted-foreground">
               {t("lp.price.month")}
             </span>
@@ -387,20 +390,20 @@ export function MobileLanding({
           <p className="mt-2 text-sm font-medium text-muted-foreground">
             {t(yearly ? "lp.price.note.y" : "lp.price.note.m")}
           </p>
-          <Button asChild size="lg" variant="brand" className="mt-5 w-full rounded-full">
+          <Button asChild variant="brand" className="mt-4 h-11 w-full rounded-full text-[15px]">
             <Link to="/auth" search={REGISTER} data-track="cta_pricing">
               {t("home.cta.start")}
             </Link>
           </Button>
         </div>
-        <details className="group mt-3 w-full max-w-sm rounded-3xl border border-border bg-card text-left">
+        <details className="group mt-3 w-full max-w-xs rounded-3xl border border-border bg-card text-left">
           <summary className="flex cursor-pointer list-none items-center justify-between p-4 text-sm font-bold [&::-webkit-details-marker]:hidden">
             {t("lp.included")}
             <span className="text-brand-ink transition-transform group-open:rotate-45">+</span>
           </summary>
           <TrialIncludes compact className="px-4 pb-4" />
         </details>
-        <details className="group mt-2 w-full max-w-sm rounded-3xl border border-border bg-card text-left">
+        <details className="group mt-2 w-full max-w-xs rounded-3xl border border-border bg-card text-left">
           <summary className="flex cursor-pointer list-none items-center justify-between p-4 text-sm font-bold [&::-webkit-details-marker]:hidden">
             {t("lp.calc.title")}
             <span className="text-brand-ink transition-transform group-open:rotate-45">+</span>
@@ -411,16 +414,16 @@ export function MobileLanding({
 
       {/* 10. Questions (scroll inside when one is opened). */}
       <Page id="m-perguntas" label={t("lp.faq.title")} className="overflow-y-auto">
-        <h2 className="font-classic text-[clamp(1.6rem,4.4dvh,2.1rem)] font-semibold leading-tight">
+        <h2 className="font-classic text-[clamp(1.4rem,3.8dvh,1.8rem)] font-semibold leading-tight">
           {t("lp.faq.title")}
         </h2>
         <Accordion type="single" collapsible className="mt-3 w-full max-w-sm text-left">
           {LANDING_FAQ.map(([q, a]) => (
             <AccordionItem key={q} value={q}>
-              <AccordionTrigger className="py-3 text-[14px] font-bold hover:no-underline">
+              <AccordionTrigger className="py-2.5 text-[13px] font-bold hover:no-underline">
                 {t(q)}
               </AccordionTrigger>
-              <AccordionContent className="text-[14px] font-medium leading-relaxed text-muted-foreground">
+              <AccordionContent className="text-[13px] font-medium leading-relaxed text-muted-foreground">
                 {t(a)}
               </AccordionContent>
             </AccordionItem>
@@ -429,19 +432,19 @@ export function MobileLanding({
       </Page>
 
       {/* 11. Last call. */}
-      <Page label={t("home.cta.create")} className="justify-center">
-        <div className="flex w-full max-w-sm flex-col items-center rounded-[2rem] bg-neutral-950 px-6 py-[clamp(1.5rem,5dvh,3rem)] text-white dark:bg-neutral-900">
-          <h2 className="font-classic text-[clamp(1.7rem,4.8dvh,2.35rem)] font-semibold leading-tight">
+      <Page label={t("home.cta.create")}>
+        <div className="flex w-full max-w-sm flex-col items-center rounded-[1.75rem] bg-[#2b2925] px-5 py-[clamp(1.25rem,4dvh,2.25rem)] text-white dark:bg-neutral-800">
+          <h2 className="font-classic text-[clamp(1.4rem,3.8dvh,1.8rem)] font-semibold leading-tight">
             {t("lp.final.title")}
           </h2>
-          <p className="mt-3 text-[15px] font-medium text-white/75">{t("lp.final.body")}</p>
-          <ol className="mt-[clamp(1rem,3.5dvh,1.75rem)] space-y-[clamp(0.5rem,1.8dvh,1rem)]">
+          <p className="mt-2 text-[13px] font-medium text-white/75">{t("lp.final.body")}</p>
+          <ol className="mt-[clamp(0.75rem,2.5dvh,1.25rem)] space-y-[clamp(0.35rem,1.2dvh,0.6rem)]">
             {[1, 2, 3].map((n) => (
               <li key={n} className="flex flex-col items-center">
-                <span className="flex size-8 items-center justify-center rounded-full bg-white/10 text-sm font-bold">
+                <span className="flex size-6 items-center justify-center rounded-full bg-white/10 text-xs font-bold">
                   {n}
                 </span>
-                <span className="mt-1.5 text-[15px] font-bold">{t(`lp.steps.${n}.title`)}</span>
+                <span className="mt-1 text-[13px] font-bold">{t(`lp.steps.${n}.title`)}</span>
               </li>
             ))}
           </ol>
@@ -449,7 +452,7 @@ export function MobileLanding({
             to="/auth"
             search={REGISTER}
             data-track="cta_final"
-            className="mt-[clamp(1rem,4dvh,2rem)] inline-flex h-12 w-full items-center justify-center rounded-full bg-brand text-base font-bold text-white"
+            className="mt-[clamp(0.75rem,3dvh,1.5rem)] inline-flex h-11 w-full items-center justify-center rounded-full bg-brand text-[15px] font-bold text-white"
           >
             {t("home.cta.create")}
           </Link>
@@ -459,7 +462,7 @@ export function MobileLanding({
               target="_blank"
               rel="noreferrer"
               data-track="play_click"
-              className="mt-3 inline-flex h-12 w-full max-w-sm items-center justify-center gap-2 rounded-full border border-white/30 font-bold"
+              className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-white/30 text-[15px] font-bold"
             >
               <PlayMark className="size-5" /> Google Play
             </a>

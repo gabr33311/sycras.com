@@ -55,6 +55,7 @@ export const ptBR: Record<string, string> = {
   "lp.who.6": "Fisioterapia",
   "lp.who.7": "Personal trainers",
   "lp.who.8": "Tatuagens",
+  "lp.who.for": "Feito para",
   "lp.who.more": "E qualquer outro serviço com hora marcada.",
   "lp.calc.title": "Quanto te custam as faltas?",
   "lp.calc.sub": "Mude os valores para o seu caso.",
@@ -62,7 +63,8 @@ export const ptBR: Record<string, string> = {
   "lp.calc.price": "Preço médio de um serviço",
   "lp.calc.lost": "Você perde por mês",
   "lp.calc.year": "Em um ano, são {x}.",
-  "lp.calc.pro": "O SYCRAS Pro custa 19 € por mês. Os lembretes automáticos e o sinal opcional ajudam a que esses horários não fiquem vazios.",
+  "lp.calc.pro":
+    "O SYCRAS Pro custa 19 € por mês. Os lembretes automáticos e o sinal opcional ajudam a que esses horários não fiquem vazios.",
   "lp.price.monthly": "Mensal",
   "lp.price.yearly": "Anual",
   "lp.price.save": "Economize 48 €",
@@ -74,11 +76,14 @@ export const ptBR: Record<string, string> = {
   "lp.foot.demo": "Ver uma página de exemplo",
   "lp.foot.android": "App Android",
   "lp.faq.7.q": "O que acontece quando acabam os 14 dias grátis?",
-  "lp.faq.7.a": "Você escolhe o plano Pro: 19 € por mês, ou 180 € por ano (15 € por mês). Se não assinar, a página deixa de aceitar agendamentos, mas nada se perde: seus dados ficam guardados e voltam quando você assinar.",
+  "lp.faq.7.a":
+    "Você escolhe o plano Pro: 19 € por mês, ou 180 € por ano (15 € por mês). Se não assinar, a página deixa de aceitar agendamentos, mas nada se perde: seus dados ficam guardados e voltam quando você assinar.",
   "lp.faq.8.q": "Posso cancelar quando quiser?",
-  "lp.faq.8.a": "Sim, sem fidelidade. Você cancela em Negócio → SYCRAS Pro → Gerenciar assinatura e continua com tudo até o fim do período já pago.",
+  "lp.faq.8.a":
+    "Sim, sem fidelidade. Você cancela em Negócio → SYCRAS Pro → Gerenciar assinatura e continua com tudo até o fim do período já pago.",
   "lp.faq.9.q": "Os dados dos meus clientes estão seguros?",
-  "lp.faq.9.a": "Sim. Ficam em servidores na União Europeia, são tratados segundo o RGPD europeu e nunca são vendidos nem usados para publicidade.",
+  "lp.faq.9.a":
+    "Sim. Ficam em servidores na União Europeia, são tratados segundo o RGPD europeu e nunca são vendidos nem usados para publicidade.",
   "tr.in.title": "Incluído nos 14 dias grátis",
   "tr.in.page": "Sua página de agendamentos online",
   "tr.in.calendar": "Agenda e agendamentos sem limite",

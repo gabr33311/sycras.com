@@ -55,6 +55,7 @@ export const it: Record<string, string> = {
   "lp.who.6": "Fisioterapia",
   "lp.who.7": "Personal trainer",
   "lp.who.8": "Tatuaggi",
+  "lp.who.for": "Pensato per",
   "lp.who.more": "E qualsiasi altro servizio su appuntamento.",
   "lp.calc.title": "Quanto ti costano le assenze?",
   "lp.calc.sub": "Cambia i valori per il tuo caso.",
@@ -62,7 +63,8 @@ export const it: Record<string, string> = {
   "lp.calc.price": "Prezzo medio di un servizio",
   "lp.calc.lost": "Perdi ogni mese",
   "lp.calc.year": "In un anno, sono {x}.",
-  "lp.calc.pro": "SYCRAS Pro costa 19 € al mese. I promemoria automatici e l'acconto opzionale aiutano a non lasciare vuoti quegli orari.",
+  "lp.calc.pro":
+    "SYCRAS Pro costa 19 € al mese. I promemoria automatici e l'acconto opzionale aiutano a non lasciare vuoti quegli orari.",
   "lp.price.monthly": "Mensile",
   "lp.price.yearly": "Annuale",
   "lp.price.save": "Risparmia 48 €",
@@ -74,11 +76,14 @@ export const it: Record<string, string> = {
   "lp.foot.demo": "Vedi una pagina d'esempio",
   "lp.foot.android": "App Android",
   "lp.faq.7.q": "Cosa succede quando finiscono i 14 giorni gratis?",
-  "lp.faq.7.a": "Scegli il piano Pro: 19 € al mese, o 180 € all'anno (15 € al mese). Se non ti abboni, la pagina smette di accettare prenotazioni, ma non si perde nulla: i tuoi dati restano salvati e tornano quando ti abboni.",
+  "lp.faq.7.a":
+    "Scegli il piano Pro: 19 € al mese, o 180 € all'anno (15 € al mese). Se non ti abboni, la pagina smette di accettare prenotazioni, ma non si perde nulla: i tuoi dati restano salvati e tornano quando ti abboni.",
   "lp.faq.8.q": "Posso disdire quando voglio?",
-  "lp.faq.8.a": "Sì, senza vincoli. Disdici in Attività → SYCRAS Pro → Gestisci abbonamento e mantieni tutto fino alla fine del periodo già pagato.",
+  "lp.faq.8.a":
+    "Sì, senza vincoli. Disdici in Attività → SYCRAS Pro → Gestisci abbonamento e mantieni tutto fino alla fine del periodo già pagato.",
   "lp.faq.9.q": "I dati dei miei clienti sono al sicuro?",
-  "lp.faq.9.a": "Sì. Sono conservati su server nell'Unione Europea, trattati secondo il GDPR e mai venduti né usati per pubblicità.",
+  "lp.faq.9.a":
+    "Sì. Sono conservati su server nell'Unione Europea, trattati secondo il GDPR e mai venduti né usati per pubblicità.",
   "tr.in.title": "Incluso nei 14 giorni gratis",
   "tr.in.page": "La tua pagina di prenotazione online",
   "tr.in.calendar": "Agenda e prenotazioni illimitate",

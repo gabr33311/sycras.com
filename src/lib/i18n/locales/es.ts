@@ -55,6 +55,7 @@ export const es: Record<string, string> = {
   "lp.who.6": "Fisioterapia",
   "lp.who.7": "Entrenadores personales",
   "lp.who.8": "Tatuajes",
+  "lp.who.for": "Hecho para",
   "lp.who.more": "Y cualquier otro servicio con hora.",
   "lp.calc.title": "¿Cuánto te cuestan las ausencias?",
   "lp.calc.sub": "Cambia los valores a tu caso.",
@@ -62,7 +63,8 @@ export const es: Record<string, string> = {
   "lp.calc.price": "Precio medio de un servicio",
   "lp.calc.lost": "Pierdes al mes",
   "lp.calc.year": "En un año, son {x}.",
-  "lp.calc.pro": "SYCRAS Pro cuesta 19 € al mes. Los recordatorios automáticos y el depósito opcional ayudan a que esas horas no queden vacías.",
+  "lp.calc.pro":
+    "SYCRAS Pro cuesta 19 € al mes. Los recordatorios automáticos y el depósito opcional ayudan a que esas horas no queden vacías.",
   "lp.price.monthly": "Mensual",
   "lp.price.yearly": "Anual",
   "lp.price.save": "Ahorra 48 €",
@@ -74,11 +76,14 @@ export const es: Record<string, string> = {
   "lp.foot.demo": "Ver una página de ejemplo",
   "lp.foot.android": "App Android",
   "lp.faq.7.q": "¿Qué pasa cuando terminan los 14 días gratis?",
-  "lp.faq.7.a": "Eliges el plan Pro: 19 € al mes, o 180 € al año (15 € al mes). Si no te suscribes, la página deja de aceptar reservas, pero no se pierde nada: tus datos se guardan y vuelven cuando te suscribas.",
+  "lp.faq.7.a":
+    "Eliges el plan Pro: 19 € al mes, o 180 € al año (15 € al mes). Si no te suscribes, la página deja de aceptar reservas, pero no se pierde nada: tus datos se guardan y vuelven cuando te suscribas.",
   "lp.faq.8.q": "¿Puedo cancelar cuando quiera?",
-  "lp.faq.8.a": "Sí, sin permanencia. Cancelas en Negocio → SYCRAS Pro → Gestionar suscripción y sigues con todo hasta el final del periodo pagado.",
+  "lp.faq.8.a":
+    "Sí, sin permanencia. Cancelas en Negocio → SYCRAS Pro → Gestionar suscripción y sigues con todo hasta el final del periodo pagado.",
   "lp.faq.9.q": "¿Los datos de mis clientes están seguros?",
-  "lp.faq.9.a": "Sí. Se guardan en servidores de la Unión Europea, se tratan según el RGPD y nunca se venden ni se usan para publicidad.",
+  "lp.faq.9.a":
+    "Sí. Se guardan en servidores de la Unión Europea, se tratan según el RGPD y nunca se venden ni se usan para publicidad.",
   "tr.in.title": "Incluido en los 14 días gratis",
   "tr.in.page": "Tu página de reservas online",
   "tr.in.calendar": "Agenda y reservas sin límite",

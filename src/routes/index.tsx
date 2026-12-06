@@ -23,7 +23,7 @@ import {
   MobileMenu,
   SiteFooter,
   Testimonials,
-  WhoChips,
+  RotatingWho,
   useScrollReveal,
 } from "@/components/landing-sections";
 import { FeatureTabs, Phone, PhoneDiario } from "@/components/landing-tabs";
@@ -150,8 +150,8 @@ function Landing() {
               aria-hidden
               className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[760px] bg-[radial-gradient(60%_60%_at_75%_25%,color-mix(in_oklab,var(--brand)_20%,transparent),transparent)]"
             />
-            <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pb-10 pt-7 sm:gap-12 sm:px-6 sm:pb-14 sm:pt-16 lg:grid-cols-[1.1fr_1fr] lg:gap-10 lg:pb-20">
-              <div className="animate-enter text-left sm:text-center lg:text-left">
+            <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pb-10 pt-7 sm:gap-12 sm:px-6 sm:pb-14 sm:pt-16 lg:grid-cols-2 lg:gap-10 lg:pb-20">
+              <div className="animate-enter text-center">
                 <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
                   {t("lp.eyebrow")}
                 </p>
@@ -160,11 +160,11 @@ function Landing() {
                   <br />
                   <span className="text-brand-ink">{t("lp.title.b")}</span>
                 </h1>
-                <p className="mt-4 max-w-xl text-[15px] font-medium leading-relaxed text-muted-foreground sm:mx-auto sm:mt-6 sm:text-lg lg:mx-0">
+                <p className="mt-4 max-w-xl text-[15px] font-medium leading-relaxed text-muted-foreground mx-auto sm:mt-6 sm:text-lg">
                   {t("lp.subtitle")}
                 </p>
                 <HeroActions />
-                <ul className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] font-semibold text-muted-foreground sm:mt-6 sm:justify-center sm:gap-x-5 lg:justify-start">
+                <ul className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] font-semibold text-muted-foreground justify-center sm:mt-6 sm:gap-x-5">
                   {(["lp.trust.1", "lp.trust.2", "lp.trust.3"] as const).map((k) => (
                     <li key={k} className="flex items-center gap-1.5">
                       <Check className="size-4 text-brand-ink" strokeWidth={2.6} />
@@ -172,6 +172,7 @@ function Landing() {
                     </li>
                   ))}
                 </ul>
+                <RotatingWho className="mt-5" />
               </div>
 
               {/* The real Diário. On wide screens two moments of the day sit beside the phone
@@ -196,38 +197,12 @@ function Landing() {
                     body={t("lp.hero.n2.body")}
                   />
                 </div>
-                <div className="mt-4 hidden grid-cols-2 gap-2 sm:grid 2xl:hidden">
-                  <HeroNote
-                    tone="text-brand-ink"
-                    title={t("lp.hero.n1.title")}
-                    body={t("lp.hero.n1.body")}
-                  />
-                  <HeroNote
-                    tone="text-emerald-600 dark:text-emerald-400"
-                    title={t("lp.hero.n2.title")}
-                    body={t("lp.hero.n2.body")}
-                  />
-                </div>
               </div>
-            </div>
-            <div className="mx-auto max-w-6xl px-6 pb-14 text-center">
-              <p className="flex items-center justify-center gap-4 text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-                <span
-                  aria-hidden
-                  className="h-px w-14 bg-gradient-to-r from-transparent to-border"
-                />
-                {t("lp.who.sub").replace(/\.$/, "")}
-                <span
-                  aria-hidden
-                  className="h-px w-14 bg-gradient-to-l from-transparent to-border"
-                />
-              </p>
-              <WhoChips />
             </div>
           </section>
 
           {/* Everything the app does, one tab at a time. */}
-          <section id="funcionalidades" className="scroll-mt-20">
+          <section id="funcionalidades" className="lp-band scroll-mt-20">
             <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
               <SectionTitle sub={t("lp.show.sub")}>{t("lp.show.title")}</SectionTitle>
               <div className="mt-8 hidden md:mt-10 md:block">
@@ -237,7 +212,7 @@ function Landing() {
           </section>
 
           {/* Price, next to what no-shows cost. */}
-          <section id="precos" className="scroll-mt-20 border-y border-border bg-muted/40">
+          <section id="precos" className="scroll-mt-20">
             <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24">
               <SectionTitle sub={t("home.pricing.body")}>{t("home.pricing.title")}</SectionTitle>
               <div className="mt-8">
@@ -283,15 +258,15 @@ function Landing() {
           <FounderNote />
 
           {/* Final call */}
-          <section className="px-4 pb-10 sm:px-6 sm:pb-12">
-            <div className="mx-auto grid max-w-5xl items-center gap-8 overflow-hidden rounded-[2rem] bg-neutral-950 px-6 py-12 text-white sm:px-12 md:grid-cols-[1.4fr_1fr] dark:bg-neutral-900">
-              <div className="text-center md:text-left">
+          <section className="lp-band px-4 py-16 sm:px-6 sm:py-24">
+            <div className="mx-auto grid max-w-5xl items-center gap-8 overflow-hidden rounded-[2rem] bg-[#2b2925] px-6 py-12 text-white shadow-[0_40px_90px_-40px_rgba(40,32,20,0.55)] sm:px-12 md:grid-cols-[1.4fr_1fr] dark:bg-neutral-800">
+              <div className="text-center">
                 <h2 className="font-classic text-4xl font-semibold leading-tight sm:text-5xl">
                   {t("lp.final.title")}
                 </h2>
                 <p className="mt-4 text-base font-medium text-white/80">{t("lp.final.body")}</p>
                 {/* How to start, in three short steps. */}
-                <ol className="mx-auto mt-6 max-w-md space-y-2.5 text-left md:mx-0">
+                <ol className="mx-auto mt-6 w-fit max-w-md space-y-2.5 text-left">
                   {[1, 2, 3].map((n) => (
                     <li key={n} className="flex items-start gap-3 text-sm">
                       <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold">
@@ -304,7 +279,7 @@ function Landing() {
                     </li>
                   ))}
                 </ol>
-                <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row md:justify-start">
+                <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
                   <Link
                     to="/auth"
                     search={REGISTER}
@@ -334,7 +309,7 @@ function Landing() {
           {/* Questions, last: the answers people look for before they sign up. */}
           <section
             id="perguntas"
-            className="scroll-mt-20 mx-auto max-w-2xl px-4 pb-16 pt-2 sm:px-6 sm:pb-24"
+            className="scroll-mt-20 mx-auto max-w-2xl px-4 pb-16 pt-8 sm:px-6 sm:pb-24"
           >
             <SectionTitle>{t("lp.faq.title")}</SectionTitle>
             <Accordion type="single" collapsible className="mt-8">
@@ -365,7 +340,7 @@ function HeroActions() {
   const { t } = usePrefs();
   return (
     <>
-      <div className="mt-7 flex flex-col gap-2 sm:mx-auto sm:mt-8 sm:max-w-none sm:flex-row sm:justify-center sm:gap-3 lg:justify-start">
+      <div className="mt-7 flex flex-col gap-2 sm:mx-auto sm:mt-8 sm:max-w-none sm:flex-row sm:justify-center sm:gap-3">
         <Button asChild size="lg" variant="brand" className="h-13 rounded-full text-base sm:h-12">
           <Link to="/auth" search={REGISTER} data-track="cta_hero">
             {t("home.cta.create")}

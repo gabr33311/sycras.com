@@ -304,7 +304,7 @@ export function CalculatorCard({ bare = false }: { bare?: boolean }) {
           maxLabel={euro(50)}
         />
       </div>
-      <div className="mt-5 rounded-2xl bg-foreground p-5 text-center text-background">
+      <div className="mt-5 rounded-2xl bg-[#2b2925] p-5 text-center text-white dark:bg-neutral-800">
         <p className="text-[11px] font-bold uppercase tracking-[0.16em] opacity-70">
           {t("lp.calc.lost")}
         </p>
@@ -322,48 +322,41 @@ export function CalculatorCard({ bare = false }: { bare?: boolean }) {
   );
 }
 
-/** The kinds of business, as one row of small chips (under the hero). */
-export function WhoChips() {
-  const { t } = usePrefs();
-  // One business at a time gets the spotlight, so the row reads as "any of these".
+/** "Para barbearias", "Para unhas"…: one kind of business at a time, swapping every 1.2 s (hero). */
+export function RotatingWho({ className }: { className?: string }) {
+  const { t, lang } = usePrefs();
+  // "Feito para barbearias": lower case mid-sentence, except German, where nouns keep the capital.
+  const name = (key: string) => (lang === "de" ? t(key) : t(key).toLowerCase());
   const [k, setK] = useState(0);
-  const icons = useRef<(SVGSVGElement | null)[]>([]);
+  const word = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    const id = window.setInterval(() => setK((n) => (n + 1) % WHO.length), 1800);
+    const id = window.setInterval(() => setK((n) => (n + 1) % WHO.length), 1200);
     return () => window.clearInterval(id);
   }, []);
+  // Web Animations, so the swap still moves with "reduce animations" on.
   useEffect(() => {
-    icons.current[k]?.animate(
+    word.current?.animate(
       [
-        { transform: "scale(1)" },
-        { transform: "scale(1.3) rotate(-10deg)" },
-        { transform: "scale(1)" },
+        { opacity: 0, transform: "translateY(60%)" },
+        { opacity: 1, transform: "none" },
       ],
-      { duration: 600, easing: "cubic-bezier(.3,1.4,.5,1)" },
+      { duration: 380, easing: "cubic-bezier(.2,.9,.3,1)" },
     );
   }, [k]);
+  const w = WHO[k]!;
   return (
-    <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-0.5 gap-y-2 xl:flex-nowrap">
-      {WHO.map((w, i) => (
-        <li
-          key={w.key}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[15px] font-semibold transition-colors duration-500",
-            i === k ? "bg-card text-foreground shadow-sm" : "text-muted-foreground",
-          )}
-        >
-          <w.icon
-            ref={(el) => {
-              icons.current[i] = el;
-            }}
-            className={cn("size-[18px]", i === k ? "text-brand-ink" : "text-foreground/60")}
-            strokeWidth={2.2}
-            aria-hidden
-          />
-          {t(w.key)}
-        </li>
-      ))}
-    </ul>
+    <p
+      className={cn(
+        "inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-[14px] font-semibold text-muted-foreground shadow-sm",
+        className,
+      )}
+    >
+      <w.icon className="size-4 text-brand-ink" strokeWidth={2.4} aria-hidden />
+      {t("lp.who.for")}
+      <span ref={word} className="inline-block font-bold text-foreground">
+        {name(w.key)}
+      </span>
+    </p>
   );
 }
 
@@ -458,11 +451,11 @@ export function SiteFooter({ anchor = "#" }: { anchor?: string }) {
   const head = "text-[11px] font-bold uppercase tracking-[0.16em] text-foreground";
   const link = "underline-offset-4 hover:text-foreground hover:underline";
   return (
-    <footer className="border-t border-border pb-28 md:pb-0">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 text-center text-sm font-medium text-muted-foreground sm:grid-cols-2 sm:px-6 sm:text-left lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className="lp-band-end pb-28 md:pb-0">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 text-center text-sm font-medium text-muted-foreground sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         <div>
           <span className="font-bold tracking-[0.14em] text-foreground">SYCRAS</span>
-          <p className="mx-auto mt-2 max-w-xs sm:mx-0">{t("home.footer")}</p>
+          <p className="mx-auto mt-2 max-w-xs">{t("home.footer")}</p>
         </div>
         <div>
           <p className={head}>{t("lp.foot.product")}</p>
@@ -546,7 +539,7 @@ export function SiteFooter({ anchor = "#" }: { anchor?: string }) {
         </div>
       </div>
       <div className="border-t border-border">
-        <p className="mx-auto max-w-6xl px-4 py-5 text-center text-xs font-medium text-muted-foreground sm:px-6 sm:text-left">
+        <p className="mx-auto max-w-6xl px-4 py-5 text-center text-xs font-medium text-muted-foreground sm:px-6">
           © {new Date().getFullYear()} SYCRAS
         </p>
       </div>
