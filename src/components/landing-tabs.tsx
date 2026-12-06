@@ -84,16 +84,20 @@ export function AppVideo({ className, label }: { className?: string; label: stri
   );
 }
 
-/** The video inside the same phone frame as the screenshots. */
-export function PhoneVideo({ label, className }: { label: string; className?: string }) {
+/** The Diário screen in a phone frame, with notifications dropping in at the top. */
+export function PhoneDiario({ label }: { label: string }) {
   return (
-    <div
-      className={cn(
-        "overflow-hidden rounded-[1.5rem] border-[5px] border-neutral-900 bg-neutral-900 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.45)] dark:border-neutral-700",
-        className,
-      )}
-    >
-      <AppVideo label={label} className="block h-auto w-full rounded-[1.15rem]" />
+    <div className="relative overflow-hidden rounded-[1.5rem] border-[5px] border-neutral-900 bg-neutral-900 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.45)] dark:border-neutral-700">
+      <img
+        src="/landing/v2/diario.webp"
+        alt={label}
+        width={480}
+        height={994}
+        fetchPriority="high"
+        decoding="async"
+        className="block h-auto w-full rounded-[1.15rem]"
+      />
+      <HeroPings />
     </div>
   );
 }
@@ -114,8 +118,8 @@ const PING_TITLE = {
   reminder: "lp.hero.n2.title",
 } as const;
 
-/** Phone notifications dropping in over the hero video, different people at uneven intervals. */
-export function HeroPings() {
+/** Phone notifications dropping in from the top of the screen, different people at uneven intervals. */
+function HeroPings() {
   const { t } = usePrefs();
   const box = useRef<HTMLDivElement>(null);
   const [n, setN] = useState(0);
@@ -123,9 +127,10 @@ export function HeroPings() {
     const el = box.current;
     if (!el) return;
     // Web Animations, so it still moves when Windows asks for reduced animations (CSS ones get cut).
+    // Like a phone banner: drops from behind the top edge of the screen and goes back up.
     const show = [
-      { transform: "translateY(-140%)", opacity: 0 },
-      { transform: "translateY(0)", opacity: 1 },
+      { transform: "translateY(-130%) scale(.96)", opacity: 0.6 },
+      { transform: "translateY(0) scale(1)", opacity: 1 },
     ];
     let timer = 0;
     let last = 0;
@@ -134,10 +139,14 @@ export function HeroPings() {
       if (k === last) k = (k + 1) % PINGS.length;
       last = k;
       setN(k);
-      el.animate(show, { duration: 450, easing: "cubic-bezier(.2,.9,.3,1.1)", fill: "forwards" });
+      el.animate(show, { duration: 550, easing: "cubic-bezier(.22,1.2,.36,1)", fill: "forwards" });
       timer = window.setTimeout(
         () => {
-          el.animate([...show].reverse(), { duration: 350, easing: "ease-in", fill: "forwards" });
+          el.animate([...show].reverse(), {
+            duration: 380,
+            easing: "cubic-bezier(.4,0,1,1)",
+            fill: "forwards",
+          });
           timer = window.setTimeout(step, 1500 + Math.random() * 3500);
         },
         2600 + Math.random() * 900,
@@ -151,7 +160,7 @@ export function HeroPings() {
     <div
       ref={box}
       aria-hidden
-      className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-center gap-2.5 rounded-2xl bg-[#2a2a2e]/95 p-2.5 text-white opacity-0 shadow-[0_14px_30px_-12px_rgba(0,0,0,.8)] backdrop-blur"
+      className="pointer-events-none absolute inset-x-2 top-2 z-10 flex items-center gap-2.5 rounded-2xl bg-[#2a2a2e]/95 p-2.5 text-white opacity-0 shadow-[0_14px_30px_-12px_rgba(0,0,0,.8)] backdrop-blur"
     >
       <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand font-display text-base font-extrabold">
         S
