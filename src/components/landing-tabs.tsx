@@ -175,31 +175,6 @@ function HeroPings() {
   );
 }
 
-/** The client's side: the booking page in a browser window. */
-function BrowserShot() {
-  return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_30px_80px_-30px_rgba(0,0,0,0.35)]">
-      <div className="flex items-center gap-1.5 border-b border-border bg-muted/60 px-4 py-2.5">
-        <span className="size-2.5 rounded-full bg-neutral-300 dark:bg-neutral-600" />
-        <span className="size-2.5 rounded-full bg-neutral-300 dark:bg-neutral-600" />
-        <span className="size-2.5 rounded-full bg-neutral-300 dark:bg-neutral-600" />
-        <span className="ml-3 truncate rounded-md bg-background px-3 py-1 text-[11px] font-semibold text-muted-foreground">
-          sycras.com/barbearia-central
-        </span>
-      </div>
-      <img
-        src="/landing/v2/pagina-web.webp"
-        alt=""
-        width={1560}
-        height={621}
-        loading="lazy"
-        decoding="async"
-        className="block h-60 w-full object-cover object-left-top sm:h-auto"
-      />
-    </div>
-  );
-}
-
 /** The deposit, as the client and the owner see it. */
 function DepositVisual() {
   const { t } = usePrefs();
@@ -307,8 +282,8 @@ export function useFeatures(demoSlug: string): Tab[] {
       icon: Globe,
       key: "lp.share",
       points: 3,
-      visual: () => <BrowserShot />,
-      // Phones show the page as clients see it on their phone.
+      // The booking page as clients see it: on their phone.
+      visual: phone("/landing/v2/pagina.webp"),
       shot: "/landing/v2/pagina.webp",
       extra: (
         <Link
