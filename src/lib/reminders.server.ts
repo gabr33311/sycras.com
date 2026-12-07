@@ -104,7 +104,7 @@ export async function sendDueReminders(): Promise<{ sent: number; skipped: numbe
     const origin = appOrigin();
     const tz = biz.timezone || "Europe/Lisbon";
     const d = new Date(appt.starts_at);
-    const colors = brandColors(biz.brand_color);
+    const colors = brandColors(null);
     const date = new Intl.DateTimeFormat("pt-PT", {
       weekday: "long",
       day: "numeric",
@@ -235,7 +235,7 @@ async function sendDueReviews(
       .from("appointment_reminders")
       .insert({ appointment_id: appt.id, business_id: appt.business_id, kind: "review" });
     if (claimError) continue;
-    const colors = brandColors(biz.brand_color);
+    const colors = brandColors(null);
     try {
       const res = await sendTemplateEmail("appointment-review", appt.customer_email, {
         templateData: {
@@ -340,7 +340,7 @@ export async function sendDueRebooks(
       .from("appointment_reminders")
       .insert({ appointment_id: appt.id, business_id: appt.business_id, kind: "rebook" });
     if (claimError) continue;
-    const colors = brandColors(biz.brand_color);
+    const colors = brandColors(null);
     try {
       const res = await sendTemplateEmail("rebook", appt.customer_email, {
         templateData: {
@@ -389,7 +389,7 @@ export async function sendTestReminderEmail(
 ): Promise<TestReminderResult> {
   if (!process.env["RESEND_API_KEY"]) return { ok: false, reason: "not_configured" };
   const address = [biz.address, biz.city].filter(Boolean).join(", ");
-  const colors = brandColors(biz.brand_color);
+  const colors = brandColors(null);
   const date = new Intl.DateTimeFormat("pt-PT", {
     weekday: "long",
     day: "numeric",

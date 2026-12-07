@@ -13,11 +13,10 @@ import { Switch } from "@/components/ui/switch";
 import { useMyBusiness } from "@/hooks/use-business";
 import { useLogoUrl } from "@/hooks/use-logo";
 import { usePrefs } from "@/lib/prefs";
-import { effectiveBrand } from "@/lib/brand";
+import { DEFAULT_BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { SaveBar } from "@/components/save-bar";
 import { LocationPicker } from "@/components/location-picker";
-import { ColorSwatches } from "@/components/color-swatches";
 import { PagePreview } from "@/components/page-preview";
 import { ImageCropDialog } from "@/components/image-crop-dialog";
 import { GalleryEditor } from "@/components/gallery-editor";
@@ -48,7 +47,6 @@ function baseline(b: Business) {
     showTeam: b.show_team,
     showContacts: b.show_contacts,
     google: b.seo_indexable ?? false,
-    brand: effectiveBrand(b.brand_color),
   };
 }
 type Form = ReturnType<typeof baseline>;
@@ -105,7 +103,6 @@ export function BusinessPagePanel() {
         show_team: form.showTeam,
         show_contacts: form.showContacts,
         seo_indexable: form.google,
-        brand_color: form.brand,
         // Only sent when moved, so saving works even before the columns exist.
         ...(form.lat !== (business.latitude ?? null) || form.lng !== (business.longitude ?? null)
           ? { latitude: form.lat, longitude: form.lng }
@@ -275,7 +272,7 @@ export function BusinessPagePanel() {
             business.cover_url ? t("pf.bp.cover") : t("pf.bp.noCover"),
             business.logo_url ? t("pf.bp.logo") : t("pf.bp.noLogo"),
           ].join(" · ")}
-          dot={form.brand}
+          dot={DEFAULT_BRAND}
         >
           <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_14rem] md:items-start">
             <div className="space-y-4">
@@ -295,20 +292,12 @@ export function BusinessPagePanel() {
                 onPick={(f) => pick("logo", f)}
                 onRemove={() => void setImage("logo", null)}
               />
-              <div className="space-y-2">
-                <p className="text-sm font-bold">{t("pf.brand.title")}</p>
-                <ColorSwatches
-                  value={form.brand}
-                  onChange={(v) => set("brand", v)}
-                  label={t("pf.brand.title")}
-                />
-              </div>
             </div>
             {/* The live preview only where there is room for it beside the controls. */}
             <div className="hidden md:block">
               <PagePreview
                 name={form.name}
-                brand={form.brand}
+                brand={DEFAULT_BRAND}
                 logoUrl={logoUrl}
                 coverUrl={coverUrl}
               />

@@ -109,7 +109,7 @@ export async function notifyWaitlist(): Promise<{ notified: number }> {
       c.from("services").select("name").eq("id", first.service_id).maybeSingle(),
     ]);
     if (!biz) continue;
-    const colors = brandColors(biz.brand_color as string);
+    const colors = brandColors(null);
     const day = new Intl.DateTimeFormat("pt-PT", {
       weekday: "long",
       day: "numeric",

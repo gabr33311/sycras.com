@@ -65,7 +65,7 @@ export async function sendCancelledEmail(
   const biz = appt.businesses;
   const tz = biz?.timezone || "Europe/Lisbon";
   const d = new Date(appt.starts_at);
-  const colors = brandColors(biz?.brand_color);
+  const colors = brandColors(null);
   const origin = appOrigin();
   try {
     const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
@@ -134,7 +134,7 @@ export async function sendConfirmedEmail(
   const tz = biz?.timezone || "Europe/Lisbon";
   const d = new Date(appt.starts_at);
   const address = [biz?.address, biz?.city].filter(Boolean).join(", ");
-  const colors = brandColors(biz?.brand_color);
+  const colors = brandColors(null);
   const origin = appOrigin();
 
   try {

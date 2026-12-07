@@ -31,7 +31,7 @@ import { currentLocale, formatDuration, formatPrice, formatDateLong, initials } 
 import { addDays, addMonthsClamped, todayIn, zonedToUtc, weekdayOf } from "@/lib/time";
 import { BRAND_ICONS } from "@/lib/brand-icons";
 import { cn } from "@/lib/utils";
-import { useBrandColor } from "@/lib/brand";
+import { DEFAULT_BRAND, useBrandColor } from "@/lib/brand";
 import { mapsUrl } from "@/lib/maps";
 import { TILE_SIZE, tileGrid, SATELLITE_TILE_URL } from "@/lib/map-tiles";
 import {
@@ -180,7 +180,8 @@ function BookPage() {
   const { t, lang } = usePrefs();
   const { business, services, staff, openWeekdays, blocks, bookable } = Route.useLoaderData();
   // The page wears the business's own colour.
-  useBrandColor(business.brand_color);
+  // Every booking page is SYCRAS blue (the colour of the business is the app's own, not the page's).
+  useBrandColor(DEFAULT_BRAND);
   // A day is closed if it is a weekly day off or fully covered by a business-wide block (vacation).
   const isClosedDay = (d: string) => {
     if (!openWeekdays.includes(weekdayOf(d))) return true;

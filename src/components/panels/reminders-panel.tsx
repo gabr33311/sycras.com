@@ -1,7 +1,16 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { BellRing, Gift, Loader2, Mail, RotateCcw, Send, MessageCircle, Repeat } from "lucide-react";
+import {
+  BellRing,
+  Gift,
+  Loader2,
+  Mail,
+  RotateCcw,
+  Send,
+  MessageCircle,
+  Repeat,
+} from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,7 +77,7 @@ export function RemindersPanel({ withReview = true }: { withReview?: boolean } =
   }, [custom, customValue, customUnit]);
 
   const enabled = business?.reminders_enabled ?? true;
-  const page = brandColors(business?.brand_color);
+  const page = brandColors(null);
   const hoursValid = Number.isInteger(hours) && hours >= 1 && hours <= MAX_HOURS;
   const dirty = !!business && (hours !== savedHours || message.trim() !== savedMessage);
 
@@ -109,7 +118,10 @@ export function RemindersPanel({ withReview = true }: { withReview?: boolean } =
   async function setRebook(v: number | null) {
     if (!business) return;
     setBusy(true);
-    const { error } = await supabase.from("businesses").update({ rebook_weeks: v }).eq("id", business.id);
+    const { error } = await supabase
+      .from("businesses")
+      .update({ rebook_weeks: v })
+      .eq("id", business.id);
     setBusy(false);
     if (error) {
       toast.error(t("pf.common.saveError"));
@@ -348,7 +360,14 @@ export function RemindersPanel({ withReview = true }: { withReview?: boolean } =
               <p className="text-sm font-bold">{t("rm.loyal.every")}</p>
               <div className="grid grid-cols-5 gap-2">
                 {[5, 6, 8, 10, 12].map((n) => (
-                  <button key={n} type="button" aria-pressed={loyalty === n} disabled={busy} onClick={() => void setLoyalty({ loyalty_every: n })} className={chip(loyalty === n)}>
+                  <button
+                    key={n}
+                    type="button"
+                    aria-pressed={loyalty === n}
+                    disabled={busy}
+                    onClick={() => void setLoyalty({ loyalty_every: n })}
+                    className={chip(loyalty === n)}
+                  >
                     {n} {t("rm.loyal.visits")}
                   </button>
                 ))}
@@ -356,7 +375,14 @@ export function RemindersPanel({ withReview = true }: { withReview?: boolean } =
               <p className="text-sm font-bold">{t("rm.loyal.reward")}</p>
               <div className="grid grid-cols-3 gap-2">
                 {rewards.map((r) => (
-                  <button key={r} type="button" aria-pressed={reward === r} disabled={busy} onClick={() => void setLoyalty({ loyalty_reward: r })} className={chip(reward === r)}>
+                  <button
+                    key={r}
+                    type="button"
+                    aria-pressed={reward === r}
+                    disabled={busy}
+                    onClick={() => void setLoyalty({ loyalty_reward: r })}
+                    className={chip(reward === r)}
+                  >
                     {r}
                   </button>
                 ))}
