@@ -1558,6 +1558,7 @@ function ShopPhotos({
 }) {
   const { t } = usePrefs();
   const [open, setOpen] = useState<number | null>(null);
+  const swipeX = useRef<number | null>(null);
   useEffect(() => {
     if (open === null) return;
     const onKey = (e: KeyboardEvent) => {
@@ -1608,15 +1609,29 @@ function ShopPhotos({
           role="dialog"
           aria-modal="true"
           aria-label={name}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+          className="fixed inset-0 z-50 flex flex-col bg-black/90 px-4 pb-[calc(1rem+var(--sab,0px))] pt-[calc(4rem+var(--sat,0px))]"
           onClick={() => setOpen(null)}
         >
-          <img
-            src={photos[open]}
-            alt=""
-            className="max-h-full max-w-full rounded-xl object-contain"
-            onClick={(e) => e.stopPropagation()}
-          />
+          {/* The photo has its own area; the counter and thumbnails sit below it, never over it. */}
+          <div
+            className="relative flex min-h-0 flex-1 items-center justify-center"
+            onTouchStart={(e) => (swipeX.current = e.touches[0]?.clientX ?? null)}
+            onTouchEnd={(e) => {
+              const start = swipeX.current;
+              const end = e.changedTouches[0]?.clientX;
+              swipeX.current = null;
+              if (start == null || end == null || Math.abs(end - start) < 40 || photos.length < 2)
+                return;
+              setOpen((open + (end < start ? 1 : -1) + photos.length) % photos.length);
+            }}
+          >
+            <img
+              src={photos[open]}
+              alt=""
+              className="max-h-full max-w-full rounded-xl object-contain"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>
           <button
             type="button"
             onClick={() => setOpen(null)}
@@ -1634,7 +1649,7 @@ function ShopPhotos({
                   setOpen((open - 1 + photos.length) % photos.length);
                 }}
                 aria-label={t("bk.photos.prev")}
-                className="absolute left-3 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+                className="absolute left-3 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 sm:flex"
               >
                 <ChevronLeft className="size-5" />
               </button>
@@ -1645,13 +1660,34 @@ function ShopPhotos({
                   setOpen((open + 1) % photos.length);
                 }}
                 aria-label={t("bk.photos.next")}
-                className="absolute right-3 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
+                className="absolute right-3 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 sm:flex"
               >
                 <ChevronRight className="size-5" />
               </button>
-              <p className="absolute bottom-[calc(1rem+var(--sab,0px))] left-1/2 -translate-x-1/2 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white tabular-nums">
-                {open + 1} / {photos.length}
-              </p>
+              <div
+                className="mt-3 flex shrink-0 flex-col items-center gap-3"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <p className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white tabular-nums">
+                  {open + 1} / {photos.length}
+                </p>
+                <div className="hidden max-w-full gap-2 overflow-x-auto sm:flex">
+                  {photos.map((src, i) => (
+                    <button
+                      key={src}
+                      type="button"
+                      onClick={() => setOpen(i)}
+                      aria-label={`${t("bk.photos.open")} ${i + 1}`}
+                      className={cn(
+                        "size-14 shrink-0 overflow-hidden rounded-lg transition-opacity",
+                        i === open ? "ring-2 ring-white" : "opacity-50 hover:opacity-90",
+                      )}
+                    >
+                      <img src={src} alt="" loading="lazy" className="size-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              </div>
             </>
           )}
         </div>
