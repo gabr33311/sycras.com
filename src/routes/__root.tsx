@@ -93,6 +93,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "SYCRAS — Marcações online" },
       { name: "description", content: "Marcações online simples para negócios em Portugal." },
       { name: "author", content: "SYCRAS" },
+      { name: "facebook-domain-verification", content: "j3ocf011a43mw9as92cdumm8bx14oe" },
       { property: "og:title", content: "SYCRAS — Marcações online" },
       {
         property: "og:description",
