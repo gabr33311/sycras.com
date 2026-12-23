@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { StatusBadge } from "@/components/ui-bits";
 import { HIDDEN_MONEY, useMoneyHidden } from "@/hooks/use-money-hidden";
-import { displayCustomerName, formatPrice, formatTime } from "@/lib/format";
+import { currentLocale, displayCustomerName, formatPrice, formatTime } from "@/lib/format";
 import { usePrefs } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 
@@ -121,7 +121,7 @@ export function DayRing({ day, currency }: { day: DayRow[]; currency: string }) 
 
 /** Monday-first weekday letters, from the current language. */
 function weekLetters() {
-  const fmt = new Intl.DateTimeFormat(undefined, { weekday: "narrow" });
+  const fmt = new Intl.DateTimeFormat(currentLocale(), { weekday: "narrow" });
   // 2024-01-01 was a Monday.
   return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2024, 0, 1 + i)));
 }
@@ -210,7 +210,8 @@ export function Timeline({
   onOpen: (id: string) => void;
 }) {
   const { t } = usePrefs();
-  const nowAt = day.findIndex((r) => endOf(r) > now);
+  // The "now" line goes before the first booking that hasn't started yet, so the times stay in order.
+  const nowAt = day.findIndex((r) => new Date(r.starts_at).getTime() > now);
   const showNow = nowAt > 0;
   return (
     <section className="surface py-3 pr-1.5">
