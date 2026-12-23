@@ -3,6 +3,9 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Short screens (laptops with zoom): the side rail shrinks so every button fits. */
+@custom-variant short (@media (max-height: 820px));
+@custom-variant tiny (@media (max-height: 660px));
 
 /*
  * Design system — "SYCRAS" booking platform.

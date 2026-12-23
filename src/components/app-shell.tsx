@@ -133,9 +133,9 @@ function DockTab({
 type RailIcon = ComponentType<{ className?: string | undefined; strokeWidth?: number | undefined }>;
 
 const railItem =
-  "group flex w-[88px] flex-col items-center gap-1.5 rounded-2xl py-2 text-[12px] font-semibold transition-colors";
+  "group flex w-[88px] shrink-0 flex-col items-center gap-1.5 rounded-2xl py-2 text-[12px] font-semibold transition-colors short:gap-1 short:py-1 short:text-[11px] tiny:py-0.5";
 const railBox =
-  "flex size-12 items-center justify-center rounded-2xl transition-[background-color,transform] duration-200 group-active:scale-95";
+  "flex size-12 items-center justify-center rounded-2xl transition-[background-color,transform] duration-200 group-active:scale-95 short:size-10 [&>svg]:short:size-5";
 
 function RailLink({
   to,
@@ -160,7 +160,7 @@ function RailLink({
       <span className={cn(railBox, active ? "bg-brand text-white" : "group-hover:bg-muted")}>
         <Icon className="size-6" strokeWidth={2.2} />
       </span>
-      <span className={active ? "font-bold" : undefined}>{label}</span>
+      <span className={cn("tiny:sr-only", active && "font-bold")}>{label}</span>
     </Link>
   );
 }
@@ -188,7 +188,7 @@ function RailButton({
       >
         <Icon className="size-6" strokeWidth={primary ? 3 : 2.2} />
       </span>
-      <span>{label}</span>
+      <span className="tiny:sr-only">{label}</span>
     </>
   );
   const cls = cn(
@@ -196,11 +196,11 @@ function RailButton({
     primary ? "text-foreground" : "text-muted-foreground hover:text-foreground",
   );
   return href ? (
-    <a href={href} target="_blank" rel="noreferrer" className={cls}>
+    <a href={href} target="_blank" rel="noreferrer" title={label} className={cls}>
       {inner}
     </a>
   ) : (
-    <button type="button" onClick={onClick} className={cls}>
+    <button type="button" onClick={onClick} title={label} className={cls}>
       {inner}
     </button>
   );
@@ -274,20 +274,20 @@ export function AppShell({
   return (
     <div className="min-h-screen bg-background">
       {/* Computers: a slim rail of big icons, each with its name under it (the dock is for phones). */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[104px] flex-col items-center gap-1 bg-sidebar py-5 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[104px] flex-col items-center gap-1 overflow-y-auto bg-sidebar py-5 [scrollbar-width:none] short:gap-0.5 short:py-3 lg:flex">
         <Link
           to="/profile"
           title={business.name}
-          className="mb-3 transition-transform hover:scale-105"
+          className="mb-3 shrink-0 transition-transform hover:scale-105 short:mb-1.5"
         >
           {logoUrl ? (
             <img
               src={logoUrl}
               alt={`${t("ui.photoOf")} ${business.name}`}
-              className="size-12 rounded-2xl object-cover"
+              className="size-12 rounded-2xl object-cover short:size-10"
             />
           ) : (
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-primary text-sm font-bold text-primary-foreground">
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-primary text-sm font-bold text-primary-foreground short:size-10 short:text-xs">
               {initials(business.name)}
             </span>
           )}
@@ -298,7 +298,7 @@ export function AppShell({
           primary
           onClick={() => (onPrimaryAction ? onPrimaryAction() : setNewOpen(true))}
         />
-        <div className="my-2 h-px w-10 bg-border" />
+        <div className="my-2 h-px w-10 shrink-0 bg-border short:my-1" />
         {NAV.map((item) => (
           <RailLink
             key={item.to}
@@ -308,7 +308,7 @@ export function AppShell({
             active={isTabActive(pathname, item.to) && !isTabActive(pathname, "/settings")}
           />
         ))}
-        <div className="mt-auto flex flex-col items-center gap-1">
+        <div className="mt-auto flex flex-col items-center gap-1 pt-2 short:gap-0.5">
           <RailLink
             to="/settings"
             label={t("pf.s.settings")}
@@ -325,7 +325,7 @@ export function AppShell({
       </aside>
 
       <div className="lg:pl-[104px]">
-        <main className="animate-enter mx-auto w-full max-w-5xl px-4 pb-[calc(5.75rem+var(--sab))] pt-6 sm:px-5 lg:max-w-none lg:px-10 lg:pb-12 2xl:px-16">
+        <main className="animate-enter mx-auto w-full max-w-5xl px-4 pb-[calc(5.75rem+var(--sab))] pt-6 sm:px-5 lg:max-w-[1360px] lg:px-8 lg:pb-12 xl:px-10 short:pt-4">
           <AppPrompt />
           <SuspendedBanner />
           <SubscriptionBanner />
