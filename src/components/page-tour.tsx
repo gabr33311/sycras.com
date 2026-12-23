@@ -158,7 +158,7 @@ function Tour({ steps, onDone }: { steps: Step[]; onDone: () => void }) {
           <p className="text-xs font-bold text-muted-foreground tabular-nums">
             {i + 1} / {steps.length}
           </p>
-          <h2 className="mt-1 font-classic text-2xl font-semibold leading-tight">{title}</h2>
+          <h2 className="mt-1 font-display text-2xl font-bold leading-tight">{title}</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
           <div className="mt-4 flex items-center justify-between gap-3">
             <button

@@ -116,16 +116,21 @@ function TodayPage() {
           .gte("starts_at", zonedToUtc(day, 24 * 60, tz).toISOString())
           .order("starts_at")
           .limit(1),
+        // Opening days: a weekday with no hours is a day off (as in the app).
+        supabase.from("working_hours").select("weekday").eq("business_id", business!.id),
       ]);
       const failed = results.find((r) => r.error);
       if (failed) throw failed.error;
-      const [day0, pending, overdue, week, upcoming] = results;
+      const [day0, pending, overdue, week, upcoming, hours] = results;
       return {
         day: (day0.data ?? []) as Row[],
         pending: (pending.data ?? []) as Row[],
         overdue: (overdue.data ?? []) as Row[],
         week: (week.data ?? []) as Pick<Row, "starts_at" | "status" | "price_cents">[],
         upcoming: ((upcoming.data ?? []) as Row[])[0] ?? null,
+        closed:
+          !!hours.data?.length &&
+          !(hours.data as { weekday: number }[]).some((h) => h.weekday === weekdayOf(day)),
       };
     },
   });
@@ -169,6 +174,7 @@ function TodayPage() {
                 tz={tz}
                 hasDay={liveDay.length > 0}
                 upcoming={data?.upcoming ?? null}
+                closed={!!data?.closed}
                 onOpen={openAppointment}
               />
             </div>
@@ -254,6 +260,7 @@ function FocusCard({
   tz,
   hasDay,
   upcoming,
+  closed,
   onOpen,
 }: {
   row: Row | undefined;
@@ -262,6 +269,7 @@ function FocusCard({
   tz: string;
   hasDay: boolean;
   upcoming: Row | null;
+  closed: boolean;
   onOpen: (id: string) => void;
 }) {
   const { t } = usePrefs();
@@ -270,11 +278,11 @@ function FocusCard({
     return (
       <section className="surface flex flex-col gap-5 px-6 py-7">
         <div className="text-center">
-          <p className="font-classic text-[34px] font-semibold leading-[42px] tracking-tight">
-            {hasDay ? t("today.finished") : t("today.free")}
+          <p className="font-display text-[34px] font-bold leading-[42px] tracking-tight">
+            {t(hasDay ? "today.finished" : closed ? "today.closed" : "today.free")}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {hasDay ? t("today.finishedBody") : t("today.freeBody")}
+            {t(hasDay ? "today.finishedBody" : closed ? "today.closedBody" : "today.freeBody")}
           </p>
         </div>
         {/* What comes next, so a free day is never an empty screen. */}
@@ -321,7 +329,7 @@ function FocusCard({
       type="button"
       onClick={() => onOpen(row.id)}
       // The day's hero, compact: flat app colour, time / who / what on one line.
-      className="block w-full overflow-hidden rounded-[var(--radius-2xl)] bg-brand px-4 py-3.5 text-left text-brand-foreground transition-transform active:scale-[0.99]"
+      className="block w-full overflow-hidden rounded-[var(--radius-2xl)] action-gradient px-4 py-3.5 text-left text-brand-foreground transition-transform active:scale-[0.99]"
     >
       <div className="flex items-center justify-between gap-3">
         <span className="text-[11px] font-bold uppercase tracking-[0.08em] opacity-80">

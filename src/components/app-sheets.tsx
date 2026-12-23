@@ -759,7 +759,7 @@ function CustomerSheet({
               >
                 {initials(data.customer.name)}
               </span>
-              <h2 className="mt-3 font-classic text-[28px] font-semibold leading-9 tracking-tight">
+              <h2 className="mt-3 font-display text-[28px] font-bold leading-9 tracking-tight">
                 {data.customer.name}
               </h2>
               <p className="text-sm text-muted-foreground">
@@ -799,7 +799,7 @@ function CustomerSheet({
                   [visits ? money(Math.round(spent / visits), currency) : "—", t("ccard.perVisit")],
                 ].map(([value, label]) => (
                   <div key={label} className="px-2 py-3">
-                    <p className="truncate font-classic text-[22px] font-semibold leading-[30px] tabular-nums">
+                    <p className="truncate font-display text-[22px] font-bold leading-[30px] tabular-nums">
                       {value}
                     </p>
                     <p className="text-xs text-muted-foreground">{label}</p>

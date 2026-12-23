@@ -10,7 +10,8 @@ import { AlertCircle } from "lucide-react";
 /** Pinned top area: stays fixed while the rest of the page scrolls underneath. */
 export function StickyTop({ children }: { children: ReactNode }) {
   return (
-    <div className="sticky top-[var(--sat)] z-30 -mx-4 -mt-6 mb-3 bg-background/95 px-4 pb-2 pt-5 backdrop-blur-xl sm:-mx-5 sm:px-5">
+    // The app's blue glow, pinned to the screen like the glow behind the page, so the two meet seamlessly.
+    <div className="top-glow sticky top-[var(--sat)] z-30 -mx-4 -mt-6 mb-3 bg-background bg-fixed bg-no-repeat px-4 pb-2 pt-5 [background-size:100%_360px] sm:-mx-5 sm:px-5">
       {children}
     </div>
   );
@@ -34,7 +35,7 @@ export function PageHeader({
   inline?: boolean;
 }) {
   const row = (
-    // As in the app: the title centred in the classic serif, its buttons in the corners.
+    // As in the app: the title centred in bold Outfit, its buttons in the corners.
     <div
       className={cn(
         "grid min-h-11 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3",
@@ -50,7 +51,7 @@ export function PageHeader({
           </span>
         ) : null}
       </div>
-      <h1 className="truncate text-center font-classic text-[28px] font-semibold leading-tight sm:text-[32px]">
+      <h1 className="truncate text-center font-display text-[28px] font-bold leading-tight tracking-tight sm:text-[32px]">
         {title}
       </h1>
       <div className="flex min-w-0 items-center justify-end">{action}</div>

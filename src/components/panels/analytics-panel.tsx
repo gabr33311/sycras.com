@@ -354,7 +354,7 @@ function Trends({
       )}
 
       <section className="surface flex items-center gap-4 p-5">
-        <span className="font-classic text-[34px] font-semibold leading-[42px] text-brand-ink">
+        <span className="font-display text-[34px] font-bold leading-[42px] text-brand-ink">
           {pct}%
         </span>
         <span className="min-w-0">

@@ -104,7 +104,7 @@ export function DayRing({ day, currency }: { day: DayRow[]; currency: string }) 
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-bold text-muted-foreground">{t("today.billed")}</span>
-        <span className="block truncate font-classic text-[30px] font-semibold leading-[38px] tracking-tight tabular-nums">
+        <span className="block truncate font-display text-[30px] font-bold leading-[38px] tracking-tight tabular-nums">
           {hidden ? HIDDEN_MONEY : formatPrice(counting, currency)}
         </span>
         <span className="block truncate text-xs text-muted-foreground">

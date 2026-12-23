@@ -16,11 +16,12 @@ import { RemindersPanel, ReviewLink } from "@/components/panels/reminders-panel"
  * How a booking goes, from the request to the day after: approval, limits,
  * the reminder and the review request. One short block each, one open at a time.
  */
-export function RulesPanel() {
+/** `initial`: the block open when it shows (Negócio opens "reminders" from Lembretes). */
+export function RulesPanel({ initial = "" }: { initial?: string }) {
   const { business } = useMyBusiness();
   const { t } = usePrefs();
   const hasPro = useHasPro();
-  const [open, setOpen] = useState("");
+  const [open, setOpen] = useState(initial);
 
   const { data: manual } = useQuery({
     queryKey: ["services", business?.id, "approval"],

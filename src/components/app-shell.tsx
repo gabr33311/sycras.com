@@ -272,7 +272,12 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="relative isolate min-h-screen bg-background">
+      {/* The soft blue light at the top of every page, as in the phone app. */}
+      <div
+        aria-hidden
+        className="top-glow pointer-events-none fixed inset-x-0 top-0 -z-10 h-[360px]"
+      />
       {/* Computers: a slim rail of big icons, each with its name under it (the dock is for phones). */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[104px] flex-col items-center gap-1 overflow-y-auto bg-sidebar py-5 [scrollbar-width:none] short:gap-0.5 short:py-3 lg:flex">
         <Link
