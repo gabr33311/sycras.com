@@ -23,6 +23,7 @@ import {
   Lock,
   Moon,
   Plus,
+  Search,
   StickyNote,
   Unlock,
   UserX,
@@ -591,20 +592,26 @@ function CalendarPage() {
           inline
           title={t("cal.title")}
           subtitle={t("cal.subtitle")}
+          // As in the app: the title alone in the middle, a little on each side.
+          leading={
+            isToday && !week && liveToday.length > 0 ? (
+              <span className="hidden shrink-0 truncate rounded-full border border-border bg-card px-3 py-2 text-[11px] font-black tabular-nums text-muted-foreground sm:inline-flex">
+                {progressPill}
+              </span>
+            ) : null
+          }
           action={
             <div className="flex items-center gap-2">
-              {isToday && !week && liveToday.length > 0 && (
-                <span className="hidden shrink-0 rounded-full border border-border bg-card px-2.5 py-2 text-[11px] sm:inline-flex font-black tabular-nums text-muted-foreground sm:px-3 sm:text-[11px]">
-                  {progressPill}
-                </span>
-              )}
               <PendingCapsule variant="badge" />
-              {/* Day, week (wide screens) or the list of every booking: one written switch. */}
-              <CalendarViewSwitch
-                value={week ? "week" : "day"}
-                withWeek={isWide}
-                onChange={(v) => setView(v)}
-              />
+              {/* Phones, as in the app: one round button to search every booking (the list). */}
+              <Link
+                to="/appointments"
+                aria-label={t("cal.view.list")}
+                title={t("cal.view.list")}
+                className="flex size-10 items-center justify-center rounded-full border border-border bg-card sm:hidden"
+              >
+                <Search className="size-5" strokeWidth={2.4} />
+              </Link>
               <Button className="hidden lg:inline-flex" onClick={() => setNewOpen(true)}>
                 {t("cal.new")}
               </Button>
@@ -613,65 +620,78 @@ function CalendarPage() {
         />
 
         <div className="surface rounded-[12px]! p-1">
-          <div className="flex h-11 items-center gap-1">
-            {/* Only offered when away from today (it does nothing on today itself). */}
-            {!(isToday || (week && weekDays.includes(todayIn(tz)))) && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setDate(todayIn(tz))}
-                className="h-9 shrink-0 rounded-full px-3 text-xs font-bold"
-              >
-                <CalendarDays className="size-3.5 text-brand-ink" />
-                {t("cal.today")}
-              </Button>
-            )}
-            <button
-              onClick={() => setDate(addDays(date, week ? -7 : -1))}
-              aria-label={week ? t("cal.week.prev") : t("cal.prevDay")}
-              className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <ChevronLeft className="size-4" />
-            </button>
-            {/* Jumping weeks/months day by day was tedious: the label opens a month picker. */}
-            <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
-              <PopoverTrigger asChild>
-                <button
+          {/* Back to today on the left, the date in the middle, day/week/list on the right. */}
+          <div className="grid h-11 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1">
+            <div className="flex min-w-0 items-center">
+              {/* Only offered when away from today (it does nothing on today itself). */}
+              {!(isToday || (week && weekDays.includes(todayIn(tz)))) && (
+                <Button
                   type="button"
-                  aria-label={t("cal.pickDate")}
-                  className="mx-auto flex h-10 min-w-0 items-center justify-center gap-1 rounded-full px-3 text-sm font-bold transition-colors hover:bg-muted"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setDate(todayIn(tz))}
+                  className="h-9 shrink-0 rounded-full px-3 text-xs font-bold"
                 >
-                  <span className="truncate">{week ? weekLabel : label}</span>
-                  <ChevronDown
-                    className="size-3.5 shrink-0 text-muted-foreground"
-                    strokeWidth={2.6}
+                  <CalendarDays className="size-3.5 text-brand-ink" />
+                  {t("cal.today")}
+                </Button>
+              )}
+            </div>
+            <div className="flex min-w-0 items-center gap-1">
+              <button
+                onClick={() => setDate(addDays(date, week ? -7 : -1))}
+                aria-label={week ? t("cal.week.prev") : t("cal.prevDay")}
+                className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <ChevronLeft className="size-4" />
+              </button>
+              {/* Jumping weeks/months day by day was tedious: the label opens a month picker. */}
+              <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={t("cal.pickDate")}
+                    className="mx-auto flex h-10 min-w-0 items-center justify-center gap-1 rounded-full px-3 text-sm font-bold transition-colors hover:bg-muted"
+                  >
+                    <span className="truncate">{week ? weekLabel : label}</span>
+                    <ChevronDown
+                      className="size-3.5 shrink-0 text-muted-foreground"
+                      strokeWidth={2.6}
+                    />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent align="center" className="w-auto p-0">
+                  <Calendar
+                    mode="single"
+                    locale={DATE_FNS_LOCALE[lang]}
+                    weekStartsOn={1}
+                    selected={new Date(`${date}T12:00:00`)}
+                    defaultMonth={new Date(`${date}T12:00:00`)}
+                    onSelect={(d) => {
+                      if (!d) return;
+                      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+                      setDate(iso);
+                      setPickerOpen(false);
+                    }}
                   />
-                </button>
-              </PopoverTrigger>
-              <PopoverContent align="center" className="w-auto p-0">
-                <Calendar
-                  mode="single"
-                  locale={DATE_FNS_LOCALE[lang]}
-                  weekStartsOn={1}
-                  selected={new Date(`${date}T12:00:00`)}
-                  defaultMonth={new Date(`${date}T12:00:00`)}
-                  onSelect={(d) => {
-                    if (!d) return;
-                    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-                    setDate(iso);
-                    setPickerOpen(false);
-                  }}
-                />
-              </PopoverContent>
-            </Popover>
-            <button
-              onClick={() => setDate(addDays(date, week ? 7 : 1))}
-              aria-label={week ? t("cal.week.next") : t("cal.nextDay")}
-              className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <ChevronRight className="size-4" />
-            </button>
+                </PopoverContent>
+              </Popover>
+              <button
+                onClick={() => setDate(addDays(date, week ? 7 : 1))}
+                aria-label={week ? t("cal.week.next") : t("cal.nextDay")}
+                className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <ChevronRight className="size-4" />
+              </button>
+            </div>
+            <div className="hidden min-w-0 justify-end sm:flex">
+              {/* Day, week (wide screens) or the list of every booking: one written switch. */}
+              <CalendarViewSwitch
+                value={week ? "week" : "day"}
+                withWeek={isWide}
+                onChange={(v) => setView(v)}
+              />
+            </div>
           </div>
 
           <div
