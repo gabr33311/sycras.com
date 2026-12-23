@@ -7,6 +7,7 @@ import { bookingDict } from "./i18n/booking";
 import { onboardingDict } from "./i18n/onboarding";
 import { commonDict } from "./i18n/common";
 import { landingDict } from "./i18n/landing";
+import { tourDict } from "./i18n/tour";
 
 const BASE: Record<BaseLang, Record<string, string>> = {
   pt: {
@@ -353,6 +354,7 @@ const MODULES = [
   bookingDict,
   onboardingDict,
   landingDict,
+  tourDict,
 ];
 
 const PT: Record<string, string> = Object.assign({}, BASE.pt, ...MODULES.map((m) => m.pt));

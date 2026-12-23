@@ -32,6 +32,23 @@ export function AnalyticsPanel() {
   const days = PERIODS.find((p) => p.id === period)!.days;
   const money = (cents: number) => (moneyHidden ? HIDDEN_MONEY : formatPrice(cents, currency));
 
+  // The last 90 days, whatever the period: weekly revenue, busiest hours, clients who came back.
+  const { data: trend } = useQuery({
+    queryKey: ["analytics-trend", business?.id],
+    enabled: !!business && !locked,
+    queryFn: async () => {
+      const { data: rows } = await supabase
+        .from("appointments")
+        .select("starts_at, price_cents, customer_id")
+        .eq("business_id", business!.id)
+        .in("status", ["completed", "confirmed"])
+        .gte("starts_at", new Date(Date.now() - 90 * 86400000).toISOString())
+        .lte("starts_at", new Date().toISOString())
+        .limit(5000);
+      return rows ?? [];
+    },
+  });
+
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["analytics", business?.id, period],
     enabled: !!business,
@@ -185,6 +202,10 @@ export function AnalyticsPanel() {
             <StatCard label={t("pf.an.noShows")} value={noShow} dimmed={noShow === 0} />
           </div>
 
+          {!locked && trend && (
+            <Trends rows={trend} money={money} tz={business?.timezone ?? "Europe/Lisbon"} />
+          )}
+
           {!locked && (
             <section className="surface mt-6 p-5">
               <h2 className="text-base font-bold">{t("pf.an.byStaff")}</h2>
@@ -245,5 +266,106 @@ export function AnalyticsPanel() {
         </>
       )}
     </>
+  );
+}
+
+/** Same three cards as the app's statistics: revenue per week, busiest hours, clients who came back. */
+function Trends({
+  rows,
+  money,
+  tz,
+}: {
+  rows: { starts_at: string; price_cents: number | null; customer_id: string | null }[];
+  money: (cents: number) => string;
+  tz: string;
+}) {
+  const { t } = usePrefs();
+  const [now] = useState(() => Date.now());
+  const WEEKS = 8;
+  const weekMs = 7 * 86400000;
+  const hourOf = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: tz });
+  const weeks = Array.from({ length: WEEKS }, () => 0);
+  const hours = Array.from({ length: 24 }, () => 0);
+  const perClient = new Map<string, number>();
+  for (const r of rows) {
+    const at = new Date(r.starts_at);
+    const w = Math.floor((now - at.getTime()) / weekMs);
+    if (w < WEEKS) weeks[WEEKS - 1 - w]! += r.price_cents ?? 0;
+    hours[Number(hourOf.format(at)) % 24]! += 1;
+    if (r.customer_id) perClient.set(r.customer_id, (perClient.get(r.customer_id) ?? 0) + 1);
+  }
+  const maxW = Math.max(1, ...weeks);
+  const open = hours.map((n, h) => [h, n] as const).filter(([, n]) => n > 0);
+  const first = open[0]?.[0] ?? 9;
+  const last = open.at(-1)?.[0] ?? 19;
+  const span = hours.slice(first, last + 1);
+  const maxH = Math.max(1, ...span);
+  const best = span.indexOf(maxH) + first;
+  const clients = perClient.size;
+  const back = [...perClient.values()].filter((n) => n > 1).length;
+  const pct = clients ? Math.round((back / clients) * 100) : 0;
+  return (
+    <div className="mt-6 grid gap-4 lg:grid-cols-3">
+      <section className="surface p-5">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="text-base font-bold">{t("pf.an.weekly")}</h2>
+          <span className="text-xs text-muted-foreground">{t("pf.an.last8")}</span>
+        </div>
+        <div className="mt-3 flex h-28 items-end gap-1.5">
+          {weeks.map((v, i) => (
+            <span
+              key={i}
+              className={
+                i === WEEKS - 1
+                  ? "flex-1 rounded-md bg-brand"
+                  : "flex-1 rounded-md bg-brand/15 dark:bg-brand/25"
+              }
+              style={{ height: `${Math.max(4, (v / maxW) * 100)}%` }}
+            />
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {t("pf.an.weeklyLine")
+            .replace("{now}", money(weeks[WEEKS - 1]!))
+            .replace("{prev}", money(weeks[WEEKS - 2]!))}
+        </p>
+      </section>
+
+      {open.length > 0 && (
+        <section className="surface p-5">
+          <h2 className="text-base font-bold">{t("pf.an.hours")}</h2>
+          <div className="mt-3 flex gap-1">
+            {span.map((n, i) => (
+              <span key={i} className="flex flex-1 flex-col items-center gap-1">
+                <span
+                  className="h-8 w-full rounded-md bg-brand"
+                  style={{ opacity: 0.12 + 0.88 * (n / maxH) }}
+                />
+                <span className="h-3 text-[10px] text-muted-foreground">
+                  {(first + i) % 2 === 0 ? `${first + i}h` : ""}
+                </span>
+              </span>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {t("pf.an.hoursLine").replace("{h}", String(best))}
+          </p>
+        </section>
+      )}
+
+      <section className="surface flex items-center gap-4 p-5">
+        <span className="font-classic text-[34px] font-semibold leading-[42px] text-brand-ink">
+          {pct}%
+        </span>
+        <span className="min-w-0">
+          <span className="block text-sm font-bold">{t("pf.an.returning")}</span>
+          <span className="block text-xs text-muted-foreground">
+            {t("pf.an.returningLine")
+              .replace("{back}", String(back))
+              .replace("{all}", String(clients))}
+          </span>
+        </span>
+      </section>
+    </div>
   );
 }

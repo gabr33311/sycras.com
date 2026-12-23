@@ -3,38 +3,30 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
-  ArrowRight,
   BellRing,
+  CalendarClock,
   Check,
   ChevronRight,
   Crown,
-  Eye,
-  EyeOff,
   Loader2,
-  Sparkles,
+  Share2,
   UserX,
   X,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app-shell";
-import { ErrorState, LoadingRows, PageHeader, StatusBadge } from "@/components/ui-bits";
+import { ErrorState, LoadingRows, PageHeader } from "@/components/ui-bits";
 import { Button } from "@/components/ui/button";
 import { useMyBusiness } from "@/hooks/use-business";
 import { useSubscription } from "@/hooks/use-subscription";
-import { ValueCard } from "@/components/value-card";
-import { HIDDEN_MONEY, useMoneyHidden } from "@/hooks/use-money-hidden";
+import { ShareSheet } from "@/components/share-sheet";
+import { DayRing, Timeline, WeekBars } from "@/components/today-parts";
+import { PageTour } from "@/components/page-tour";
 import { useAppointmentSheet } from "@/lib/appointment-sheet-context";
 import { invalidateAppointmentData, setAppointmentStatus } from "@/lib/appointment-status";
-import {
-  displayCustomerName,
-  formatDateLong,
-  formatPrice,
-  formatTime,
-  greetingPt,
-  currentLocale,
-} from "@/lib/format";
+import { displayCustomerName, formatDateLong, formatDateShort, formatTime } from "@/lib/format";
 import { usePrefs } from "@/lib/prefs";
-import { todayIn, zonedToUtc } from "@/lib/time";
+import { addDays, todayIn, weekdayOf, zonedToUtc } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/today")({
@@ -63,7 +55,7 @@ const LIVE = ["pending", "confirmed"] as const;
 const isLive = (s: Row["status"]) => (LIVE as readonly string[]).includes(s);
 
 function TodayPage() {
-  const { t, lang } = usePrefs();
+  const { t } = usePrefs();
   const { business } = useMyBusiness();
   const { openAppointment } = useAppointmentSheet();
   const tz = business?.timezone ?? "Europe/Lisbon";
@@ -78,6 +70,7 @@ function TodayPage() {
     enabled: !!business,
     queryFn: async () => {
       const day = todayIn(tz);
+      const monday = addDays(day, -((weekdayOf(day) + 6) % 7));
       const fields =
         "id, starts_at, ends_at, customer_name, service_name, price_cents, status, staff_id";
       const results = await Promise.all([
@@ -107,14 +100,32 @@ function TodayPage() {
           .gte("starts_at", new Date(Date.now() - 30 * 86400000).toISOString())
           .order("starts_at", { ascending: false })
           .limit(20),
+        // This week, Monday to Sunday, for the bars.
+        supabase
+          .from("appointments")
+          .select("starts_at, status, price_cents")
+          .eq("business_id", business!.id)
+          .gte("starts_at", zonedToUtc(monday, 0, tz).toISOString())
+          .lt("starts_at", zonedToUtc(addDays(monday, 7), 0, tz).toISOString()),
+        // The first booking after today, for the "free day" card.
+        supabase
+          .from("appointments")
+          .select(fields)
+          .eq("business_id", business!.id)
+          .in("status", ["pending", "confirmed"])
+          .gte("starts_at", zonedToUtc(day, 24 * 60, tz).toISOString())
+          .order("starts_at")
+          .limit(1),
       ]);
       const failed = results.find((r) => r.error);
       if (failed) throw failed.error;
-      const [day0, pending, overdue] = results;
+      const [day0, pending, overdue, week, upcoming] = results;
       return {
         day: (day0.data ?? []) as Row[],
         pending: (pending.data ?? []) as Row[],
         overdue: (overdue.data ?? []) as Row[],
+        week: (week.data ?? []) as Pick<Row, "starts_at" | "status" | "price_cents">[],
+        upcoming: ((upcoming.data ?? []) as Row[])[0] ?? null,
       };
     },
   });
@@ -134,35 +145,11 @@ function TodayPage() {
     ...(data?.pending ?? []).map((r) => ({ kind: "pending" as const, row: r })),
     ...overdue.map((r) => ({ kind: "overdue" as const, row: r })),
   ];
-  const doneCount = liveDay.filter((r) => r.status === "completed").length;
-  const expected = liveDay
-    .filter((r) => r.status !== "no_show")
-    .reduce((s, r) => s + (r.price_cents ?? 0), 0);
   const currency = business?.currency ?? "EUR";
 
   return (
     <AppShell>
-      <PageHeader
-        title={t("today.title")}
-        // As in the app: the short date in the corner opens today in the agenda.
-        meta={
-          <Link to="/calendar" className="hover:text-brand-ink">
-            {new Intl.DateTimeFormat(currentLocale(), {
-              weekday: "short",
-              day: "numeric",
-              month: "short",
-              timeZone: tz,
-            })
-              .format(new Date(now))
-              .replace(/\./g, "")}
-          </Link>
-        }
-        action={
-          business && data ? (
-            <DayPill total={liveDay.length} done={doneCount} money={expected} currency={currency} />
-          ) : undefined
-        }
-      />
+      <PageHeader title={t("today.title")} />
 
       <TrialEnding />
 
@@ -171,67 +158,40 @@ function TodayPage() {
       ) : isError ? (
         <ErrorState onRetry={() => void refetch()} />
       ) : (
-        <div className="animate-stagger mx-auto grid max-w-3xl grid-cols-1 gap-4 lg:max-w-none [&>*]:min-w-0">
-          <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0">
-            <div className={cn("space-y-4 [&>*]:min-w-0", day.length === 0 && "lg:col-span-2")}>
+        // Same order as the app: what is next, the day in numbers, what needs you, the day, the week.
+        <div className="animate-stagger mx-auto grid max-w-3xl grid-cols-1 gap-4 lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-5 [&>*]:min-w-0">
+          <div className="space-y-4 [&>*]:min-w-0">
+            <div data-tour="today-focus">
               <FocusCard
                 row={focus}
                 current={!!current}
                 now={now}
                 tz={tz}
                 hasDay={liveDay.length > 0}
+                upcoming={data?.upcoming ?? null}
                 onOpen={openAppointment}
               />
-
-              <ValueCard />
-
+            </div>
+            {liveDay.length > 0 && (
+              <div data-tour="today-ring">
+                <DayRing day={day} currency={currency} />
+              </div>
+            )}
+            <div data-tour="today-needs">
               <NeedsYou items={needs} tz={tz} onOpen={openAppointment} />
             </div>
-
-            {day.length > 0 && (
-              <section className="surface p-0">
-                <div className="flex items-center justify-between px-4 pt-4 pb-1">
-                  <h2 className="text-sm font-bold">{t("today.list")}</h2>
-                  <Link
-                    to="/calendar"
-                    className="inline-flex h-9 items-center gap-1 rounded-full px-2 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    {t("today.seeCalendar")} <ArrowRight className="size-3.5" />
-                  </Link>
-                </div>
-                <ul className="divide-y divide-border border-t border-border">
-                  {day.map((r) => {
-                    const past = endOf(r) <= now;
-                    return (
-                      <li key={r.id}>
-                        <button
-                          type="button"
-                          onClick={() => openAppointment(r.id)}
-                          className={cn(
-                            "flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-muted/40",
-                            past && isLive(r.status) === false && "opacity-60",
-                          )}
-                        >
-                          <span className="w-12 shrink-0 font-display text-sm font-bold tabular-nums">
-                            {formatTime(r.starts_at, tz)}
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-bold">
-                              {displayCustomerName(r.customer_name)}
-                            </span>
-                            <span className="block truncate text-xs font-normal text-muted-foreground">
-                              {r.service_name}
-                            </span>
-                          </span>
-                          <StatusBadge status={r.status} />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            )}
           </div>
+          <div className="space-y-4 [&>*]:min-w-0">
+            {day.length > 0 && (
+              <div data-tour="today-timeline">
+                <Timeline day={day} tz={tz} now={now} onOpen={openAppointment} />
+              </div>
+            )}
+            <div data-tour="today-week">
+              <WeekBars week={data?.week ?? []} currency={currency} />
+            </div>
+          </div>
+          <PageTour id="index" />
         </div>
       )}
     </AppShell>
@@ -286,35 +246,6 @@ function TrialEnding() {
   );
 }
 
-/**
- * The day in one small pill next to the title: money (can be hidden) and how
- * many are done. Tapping it opens the statistics.
- */
-function DayPill({
-  money,
-  currency,
-}: {
-  total: number;
-  done: number;
-  money: number;
-  currency: string;
-}) {
-  const { t } = usePrefs();
-  const [hidden] = useMoneyHidden();
-  return (
-    <Link
-      to="/analytics"
-      aria-label={t("pf.s.analytics")}
-      title={t("pf.s.analytics")}
-      className="flex h-11 min-w-11 items-center justify-center rounded-full bg-card px-3.5 shadow-[var(--shadow-soft)] transition-transform active:scale-95"
-    >
-      <span className="font-display text-sm font-bold tabular-nums">
-        {hidden ? HIDDEN_MONEY : formatPrice(money, currency)}
-      </span>
-    </Link>
-  );
-}
-
 /** The one appointment that matters most right now. */
 function FocusCard({
   row,
@@ -322,6 +253,7 @@ function FocusCard({
   now,
   tz,
   hasDay,
+  upcoming,
   onOpen,
 }: {
   row: Row | undefined;
@@ -329,23 +261,50 @@ function FocusCard({
   now: number;
   tz: string;
   hasDay: boolean;
+  upcoming: Row | null;
   onOpen: (id: string) => void;
 }) {
   const { t } = usePrefs();
+  const [sharing, setSharing] = useState(false);
   if (!row) {
     return (
-      <section className="surface flex items-center gap-4 p-5">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand/12 dark:bg-brand/25 text-brand-ink">
-          <Sparkles className="size-5" />
-        </span>
-        <div className="min-w-0">
-          <p className="font-display text-lg font-bold leading-tight">
-            {hasDay ? t("today.finished") : t("today.empty")}
+      <section className="surface flex flex-col gap-5 px-6 py-7">
+        <div className="text-center">
+          <p className="font-classic text-[34px] font-semibold leading-[42px] tracking-tight">
+            {hasDay ? t("today.finished") : t("today.free")}
           </p>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {hasDay ? t("today.finishedBody") : t("today.emptyBody")}
+          <p className="mt-1 text-sm text-muted-foreground">
+            {hasDay ? t("today.finishedBody") : t("today.freeBody")}
           </p>
         </div>
+        {/* What comes next, so a free day is never an empty screen. */}
+        {upcoming && (
+          <button
+            type="button"
+            onClick={() => onOpen(upcoming.id)}
+            className="flex items-center gap-3 rounded-2xl bg-muted p-3 text-left transition-colors hover:bg-muted/70"
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand/12 text-brand-ink dark:bg-brand/25">
+              <CalendarClock className="size-[18px]" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-bold text-muted-foreground">
+                {t("today.upcoming")} · {formatDateShort(upcoming.starts_at, tz)} {t("today.at")}{" "}
+                {formatTime(upcoming.starts_at, tz)}
+              </span>
+              <span className="block truncate text-sm font-bold">
+                {displayCustomerName(upcoming.customer_name)} · {upcoming.service_name}
+              </span>
+            </span>
+            <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+          </button>
+        )}
+        {!hasDay && (
+          <Button onClick={() => setSharing(true)} className="h-12">
+            <Share2 /> {t("today.sharePage")}
+          </Button>
+        )}
+        <ShareSheet open={sharing} onOpenChange={setSharing} />
       </section>
     );
   }

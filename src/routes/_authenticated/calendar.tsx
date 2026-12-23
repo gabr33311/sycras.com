@@ -41,6 +41,7 @@ import { CalendarWeek } from "@/components/calendar-week";
 import { usePrefs } from "@/lib/prefs";
 import { currentLocale, formatTime, statusLabel } from "@/lib/format";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { PageTour } from "@/components/page-tour";
 import { invalidateAppointmentData, setAppointmentStatus } from "@/lib/appointment-status";
 
 export const Route = createFileRoute("/_authenticated/calendar")({
@@ -323,6 +324,13 @@ function CalendarPage() {
   const freeRows = agendaRows.filter(
     (r): r is Extract<AgendaRow, { kind: "free" }> => r.kind === "free",
   );
+  // Free stretches of 45 min or more, written out as "Livre 14:00–15:30" (as in the app).
+  const freeGaps: { start: number; end: number }[] = [];
+  for (const r of freeRows) {
+    const last = freeGaps[freeGaps.length - 1];
+    if (last && last.end === r.start) last.end = r.end;
+    else freeGaps.push({ start: r.start, end: r.end });
+  }
   const blockRows = agendaRows.filter(
     (r): r is Extract<AgendaRow, { kind: "block" }> => r.kind === "block",
   );
@@ -666,7 +674,13 @@ function CalendarPage() {
             </button>
           </div>
 
-          <div className={cn("mt-1 grid grid-cols-7 gap-1", week && "hidden")}>
+          <div
+            data-tour="agenda-week"
+            className={cn(
+              "mt-1 grid grid-cols-7 gap-1 rounded-[22px] border border-border bg-card p-2",
+              week && "hidden",
+            )}
+          >
             {weekDays.map((d) => {
               const active = d === date;
               const isTodayCell = d === todayIn(tz);
@@ -675,11 +689,11 @@ function CalendarPage() {
                   key={d}
                   onClick={() => setDate(d)}
                   className={cn(
-                    "flex flex-col items-center gap-0.5 rounded-2xl border border-transparent py-1.5 transition-colors",
+                    "relative flex flex-col items-center gap-0.5 rounded-2xl py-1.5 transition-colors",
                     active
                       ? "bg-brand text-brand-foreground"
                       : isTodayCell
-                        ? "border-brand text-foreground hover:bg-muted"
+                        ? "text-foreground hover:bg-muted"
                         : "text-muted-foreground hover:bg-muted hover:text-foreground",
                   )}
                 >
@@ -687,6 +701,10 @@ function CalendarPage() {
                     {dayShort(d).replace(".", "").slice(0, 3)}
                   </span>
                   <span className="text-sm font-black tabular-nums">{Number(d.slice(8, 10))}</span>
+                  {/* Today, when another day is picked: a small blue dot under the number. */}
+                  {isTodayCell && !active && (
+                    <span className="absolute bottom-0.5 size-1 rounded-full bg-brand" />
+                  )}
                 </button>
               );
             })}
@@ -703,7 +721,7 @@ function CalendarPage() {
               className={cn(
                 "h-9 shrink-0 rounded-full px-4 text-[13px] font-bold transition-all duration-200",
                 staffFilter === s.id
-                  ? "bg-card text-foreground shadow-soft"
+                  ? "bg-brand text-brand-foreground"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -741,12 +759,6 @@ function CalendarPage() {
         </section>
       ) : (
         <>
-          {/* One quiet line of help instead of a "+" on every empty slot. */}
-          {freeRows.some((r) => !isPastMinute(r.end)) && (
-            <p className="mb-2 px-1 text-xs font-medium text-muted-foreground">
-              {t("cal.empty.hint")}
-            </p>
-          )}
           {staffColumns && (
             // Column titles: one per professional, aligned with the grid below.
             <div className="mb-1.5 flex pl-14">
@@ -795,7 +807,11 @@ function CalendarPage() {
                 ))}
               </div>
 
-              <div className="relative min-w-0 flex-1" style={{ height: gridHeight }}>
+              <div
+                data-tour="agenda-grid"
+                className="relative min-w-0 flex-1"
+                style={{ height: gridHeight }}
+              >
                 {hourMarks.map((m) => (
                   <span
                     key={`l-${m}`}
@@ -804,6 +820,28 @@ function CalendarPage() {
                     style={{ top: (m - dayStart) * pxPerMinute }}
                   />
                 ))}
+
+                {freeGaps.map((g) => {
+                  const start = isToday
+                    ? Math.max(g.start, Math.ceil(nowMinutes / 5) * 5)
+                    : g.start;
+                  if (g.end - start < 45 || isPastMinute(g.end)) return null;
+                  return (
+                    <div
+                      key={`gap-${g.start}`}
+                      aria-hidden
+                      className="pointer-events-none absolute inset-x-1 flex items-center justify-center rounded-xl border border-dashed border-brand/35 bg-brand/[0.03]"
+                      style={{
+                        top: (start - dayStart) * pxPerMinute + 2,
+                        height: (g.end - start) * pxPerMinute - 4,
+                      }}
+                    >
+                      <span className="text-xs font-bold tabular-nums text-brand-ink/80">
+                        {t("cal.gap")} {minutesToTime(start)}–{minutesToTime(g.end)}
+                      </span>
+                    </div>
+                  );
+                })}
 
                 {freeRows.map((row) => {
                   const past = isPastMinute(row.end);
@@ -1103,6 +1141,7 @@ function CalendarPage() {
           defaultTime={newTime}
         />
       )}
+      <PageTour id="agenda" ready={!isLoading} />
     </AppShell>
   );
 }

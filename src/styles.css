@@ -1183,6 +1183,9 @@ input[type="datetime-local"]::-webkit-date-and-time-value {
 }
 
 /* A light wash of the status colour on calendar cards; the rail carries the full colour. */
+.appointment-pop[data-status="confirmed"] {
+  background-color: color-mix(in oklab, var(--st-confirmed) 8%, var(--color-card));
+}
 .appointment-pop[data-status="pending"] {
   background-color: color-mix(in oklab, var(--st-pending) 10%, var(--color-card));
 }

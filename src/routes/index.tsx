@@ -16,7 +16,6 @@ import { usePrefs } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 import {
   BillingToggle,
-  CalculatorCard,
   FounderNote,
   glideTo,
   LANDING_NAV,
@@ -79,7 +78,7 @@ const CTA =
 
 function Landing() {
   const { t } = usePrefs();
-  const [yearly, setYearly] = useState(false);
+  const [yearly, setYearly] = useState(true);
   const page = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   useReveal(page);
@@ -333,37 +332,24 @@ function Landing() {
           </div>
         </section>
 
-        {/* Price, next to what no-shows cost. */}
+        {/* Price: the yearly plan first, it is the better deal. */}
         <section id="precos" className="scroll-mt-20">
           <div className="mx-auto max-w-5xl px-5 py-20 sm:px-6 sm:py-28">
             <SectionTitle sub={t("home.pricing.body")}>{t("home.pricing.title")}</SectionTitle>
             <div className="mt-8">
               <BillingToggle yearly={yearly} onChange={setYearly} />
             </div>
-            <div className="mt-8 grid gap-6 md:grid-cols-2">
-              <div data-reveal>
-                <PlanCard
-                  name="SYCRAS Pro"
-                  desc={t("home.pricing.desc")}
-                  price={yearly ? "15 €" : "19 €"}
-                  suffix={t("lp.price.month")}
-                  after={t(yearly ? "lp.price.note.y" : "lp.price.note.m")}
-                  badge={t("home.pricing.free")}
-                  features={PLAN_FEATURES.map(t)}
-                />
-              </div>
-              <div data-reveal className="hidden md:block">
-                <CalculatorCard />
-              </div>
+            <div data-reveal className="mx-auto mt-8 max-w-md">
+              <PlanCard
+                name="SYCRAS Pro"
+                desc={t("home.pricing.desc")}
+                price={yearly ? "15 €" : "19 €"}
+                suffix={t("lp.price.month")}
+                after={t(yearly ? "lp.price.note.y" : "lp.price.note.m")}
+                badge={t("home.pricing.free")}
+                features={PLAN_FEATURES.map(t)}
+              />
             </div>
-            {/* Phones: the calculator opens on a tap, so the price stays close to the top. */}
-            <details className="group mt-4 rounded-3xl border border-slate-200 bg-white dark:border-border dark:bg-card md:hidden">
-              <summary className="flex cursor-pointer list-none items-center justify-between p-5 text-base font-bold [&::-webkit-details-marker]:hidden">
-                {t("lp.calc.title")}
-                <span className="text-[#0a6cf0] transition-transform group-open:rotate-45">+</span>
-              </summary>
-              <CalculatorCard bare />
-            </details>
             {/* The trial, said plainly: what is in it and what is only in the paid Pro. */}
             <details className="group mx-auto mt-6 max-w-3xl rounded-3xl border border-slate-200 bg-white p-5 dark:border-border dark:bg-card">
               <summary className="cursor-pointer list-none text-center text-sm font-bold [&::-webkit-details-marker]:hidden">

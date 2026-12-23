@@ -33,12 +33,15 @@ import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from "@/compone
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { StatusBadge } from "@/components/ui-bits";
 import { EditCustomerDialog } from "@/components/edit-customer-dialog";
+import { ConfirmAction } from "@/components/confirm-action";
+import { avatarColor, visitRhythm } from "@/lib/avatar";
 import { NewAppointmentDialog } from "@/components/new-appointment-dialog";
 import { useAppointmentCommands, type ApptStatusValue } from "@/components/appointment-commands";
 import { useMyBusiness } from "@/hooks/use-business";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { AppointmentSheetContext } from "@/lib/appointment-sheet-context";
 import { usePrefs } from "@/lib/prefs";
+import { cn } from "@/lib/utils";
 import { normalizePhonePt } from "@/lib/phone";
 import {
   displayCustomerName,
@@ -123,9 +126,84 @@ type SheetAppointment = {
   notes: string | null;
   staff_id: string | null;
   source: string;
+  created_at: string;
   deposit_cents?: number | null;
   deposit_status?: string | null;
 };
+
+type BookingLogData = {
+  sent: { kind: string; created_at: string }[];
+  history: { status: string; created_at: string }[];
+};
+
+const LOG_TEXT: Partial<Record<string, string>> = {
+  pending: "sheet.log.pending",
+  confirmed: "sheet.log.confirmed",
+  completed: "sheet.log.completed",
+  no_show: "sheet.log.noShow",
+  cancelled: "sheet.log.cancelled",
+  expired: "sheet.log.expired",
+};
+const SENT_TEXT: Partial<Record<string, string>> = {
+  email: "sheet.log.email",
+  whatsapp: "sheet.log.whatsapp",
+  review: "sheet.log.review",
+};
+
+/** The booking's story, oldest first: created, confirmed, reminder sent, done (as in the app). */
+function BookingLog({
+  appt,
+  log,
+  tz,
+}: {
+  appt: SheetAppointment;
+  log: BookingLogData;
+  tz: string;
+}) {
+  const { t } = usePrefs();
+  const events = [
+    {
+      at: appt.created_at,
+      text: t(appt.source === "manual" ? "sheet.log.byYou" : "sheet.log.online"),
+      sent: false,
+    },
+    ...log.history
+      .filter((h) => LOG_TEXT[h.status])
+      .map((h) => ({ at: h.created_at, text: t(LOG_TEXT[h.status]!), sent: false })),
+    ...log.sent
+      .filter((r) => SENT_TEXT[r.kind])
+      .map((r) => ({ at: r.created_at, text: t(SENT_TEXT[r.kind]!), sent: true })),
+  ].sort((a, b) => a.at.localeCompare(b.at));
+  return (
+    <section className="rounded-2xl border border-border bg-card px-4 py-3.5">
+      <h3 className="mb-2 text-xs font-bold text-muted-foreground">{t("sheet.log.title")}</h3>
+      <ol>
+        {events.map((e, i) => {
+          const last = i === events.length - 1;
+          return (
+            <li key={i} className="flex gap-3">
+              <span className="relative flex w-3 justify-center">
+                {!last && <span className="absolute top-3 bottom-0 w-px bg-border" />}
+                <span
+                  className={cn(
+                    "relative mt-1.5 size-2.5 rounded-full border-[1.5px] border-brand",
+                    last ? "bg-brand" : e.sent ? "bg-brand/20" : "bg-muted",
+                  )}
+                />
+              </span>
+              <span className="min-w-0 flex-1 pb-3">
+                <span className="block text-sm font-semibold leading-snug">{e.text}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {formatDateShort(e.at, tz)} · {formatTime(e.at, tz)}
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
 
 function useSheetAppointment(id: string | null) {
   return useQuery({
@@ -135,19 +213,25 @@ function useSheetAppointment(id: string | null) {
       const { data, error } = await supabase
         .from("appointments")
         .select(
-          "id, starts_at, ends_at, customer_name, customer_phone, customer_email, customer_id, service_name, price_cents, status, notes, staff_id, source, deposit_cents, deposit_status",
+          "id, starts_at, ends_at, customer_name, customer_phone, customer_email, customer_id, service_name, price_cents, status, notes, staff_id, source, created_at, deposit_cents, deposit_status",
         )
         .eq("id", id!)
         .maybeSingle();
       if (error) throw error;
       if (!data) return null;
-      // When the client's reminder email went out (if it did).
-      const { data: reminder } = await supabase
-        .from("appointment_reminders")
-        .select("created_at")
-        .eq("appointment_id", data.id)
-        .eq("kind", "email")
-        .maybeSingle();
+      // Messages sent to the client and status changes, for the reminder line and the history.
+      const [{ data: sent }, { data: history }] = await Promise.all([
+        supabase
+          .from("appointment_reminders")
+          .select("kind, created_at")
+          .eq("appointment_id", data.id),
+        supabase
+          .from("appointment_status_history")
+          .select("status, created_at")
+          .eq("appointment_id", data.id)
+          .order("created_at"),
+      ]);
+      const reminder = (sent ?? []).find((r) => r.kind === "email");
       let staffName: string | null = null;
       if (data.staff_id) {
         const { data: staff } = await supabase
@@ -161,6 +245,7 @@ function useSheetAppointment(id: string | null) {
         appt: data as SheetAppointment,
         staffName,
         reminderAt: reminder?.created_at ?? null,
+        log: { sent: sent ?? [], history: history ?? [] },
       };
     },
   });
@@ -171,12 +256,14 @@ function AppointmentSheetBody({
   appt,
   staffName,
   reminderAt,
+  log,
   onClose,
   onOpenCustomer,
 }: {
   appt: SheetAppointment;
   staffName: string | null;
   reminderAt: string | null;
+  log: BookingLogData;
   onClose: () => void;
   onOpenCustomer: (id: string) => void;
 }) {
@@ -342,9 +429,6 @@ function AppointmentSheetBody({
             {reminder}
           </InfoRow>
         )}
-        <InfoRow icon={<CalendarPlus className="size-4" />} label={t("sheet.source")}>
-          {appt.source === "manual" ? t("sheet.source.manual") : t("sheet.source.online")}
-        </InfoRow>
       </div>
 
       {appt.notes?.trim() && (
@@ -355,6 +439,8 @@ function AppointmentSheetBody({
           <p className="mt-1.5 whitespace-pre-wrap text-sm">{appt.notes}</p>
         </div>
       )}
+
+      <BookingLog appt={appt} log={log} tz={tz} />
 
       {/* Contact and follow-up */}
       {(phone || cmd.can.reschedule || cmd.can.remind) && (
@@ -476,6 +562,7 @@ function AppointmentSheet({
           appt={data.appt}
           staffName={data.staffName}
           reminderAt={data.reminderAt}
+          log={data.log}
           onClose={() => onOpenChange(false)}
           onOpenCustomer={onOpenCustomer}
         />
@@ -485,6 +572,18 @@ function AppointmentSheet({
 }
 
 // ---------------------------------------------------------------- client card
+
+/** A small coloured fact about the client (rhythm, late, cancellations). */
+function HeroChip({ color, children }: { color: string; children: ReactNode }) {
+  return (
+    <span
+      className="rounded-full px-2.5 py-1 text-xs font-bold"
+      style={{ color, backgroundColor: `color-mix(in oklab, ${color} 13%, transparent)` }}
+    >
+      {children}
+    </span>
+  );
+}
 
 function useCustomerCard(id: string | null) {
   return useQuery({
@@ -532,7 +631,7 @@ function CustomerSheet({
   const currency = business?.currency ?? "EUR";
 
   const appts = data?.appts ?? [];
-  const now = Date.now();
+  const [now] = useState(() => Date.now());
   const next = [...appts]
     .reverse()
     .find(
@@ -543,9 +642,66 @@ function CustomerSheet({
   const spent = appts
     .filter((a) => a.status === "completed")
     .reduce((s, a) => s + (a.price_cents ?? 0), 0);
-  const visits = appts.filter((a) => a.status === "completed").length;
+  const done = appts.filter((a) => a.status === "completed");
+  const visits = done.length;
   const noShows = appts.filter((a) => a.status === "no_show").length;
+  const cancels = appts.filter((a) => a.status === "cancelled").length;
+  // How often they come, and when they should be back (only with nothing booked ahead), as in the app.
+  const rhythm = visitRhythm(done.map((a) => a.starts_at));
+  const dueAt =
+    rhythm && done[0] && !next ? new Date(done[0].starts_at).getTime() + rhythm * 86400000 : null;
+  const late = !!dueAt && dueAt < now - 3 * 86400000;
+  const tint = avatarColor(data?.customer.name ?? "");
   const phone = data?.customer.phone ? normalizePhonePt(data.customer.phone) : null;
+
+  /**
+   * Right to be forgotten (RGPD): the client and their contacts go, also from past bookings,
+   * which stay in the statistics without a name. Notifications carry the name, so they go too.
+   * Same steps as the app (sycras-mobile src/app/cliente/[id].tsx).
+   */
+  async function removeCustomer() {
+    if (!data) return false;
+    if (next) {
+      toast.error(t("ccard.delete.ahead"));
+      return false;
+    }
+    const cid = data.customer.id;
+    const { data: rows, error: e0 } = await supabase
+      .from("appointments")
+      .select("id")
+      .eq("customer_id", cid);
+    const ids = (rows ?? []).map((r) => r.id);
+    const { error: e1 } = e0
+      ? { error: e0 }
+      : ids.length
+        ? await supabase.from("notifications").delete().in("appointment_id", ids)
+        : { error: null };
+    const { error: e2 } = e1
+      ? { error: e1 }
+      : await supabase
+          .from("appointments")
+          .update({
+            customer_name: t("ccard.deletedName"),
+            customer_phone: null,
+            customer_email: null,
+            notes: null,
+          })
+          .eq("customer_id", cid);
+    const { error: e3 } = e2
+      ? { error: e2 }
+      : await supabase.from("customers").delete().eq("id", cid);
+    if (e3) {
+      toast.error(t("ccard.delete.error"));
+      return false;
+    }
+    toast.success(t("ccard.delete.done"));
+    void qc.invalidateQueries({ queryKey: ["customers"] });
+    void qc.invalidateQueries({ queryKey: ["customer-visits"] });
+    void qc.invalidateQueries({ queryKey: ["appointments"] });
+    void qc.invalidateQueries({ queryKey: ["today"] });
+    onOpenChange(false);
+    return true;
+  }
 
   async function toggleBlock() {
     if (!data) return;
@@ -587,65 +743,99 @@ function CustomerSheet({
           <p className="py-8 text-center text-sm text-muted-foreground">{t("cust.empty.none")}</p>
         ) : (
           <div className="space-y-4">
-            <div className="flex items-center gap-3.5">
-              <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-lg font-bold text-primary-foreground">
+            {/* The client up top: their colour, the name in the classic letter, and how they behave. */}
+            <div
+              className="relative overflow-hidden rounded-3xl border border-border bg-card px-5 pt-6 text-center"
+              style={{
+                backgroundImage: `linear-gradient(180deg, color-mix(in oklab, ${tint} 16%, transparent), transparent 70%)`,
+              }}
+            >
+              <span
+                className="mx-auto flex size-[72px] items-center justify-center rounded-full text-[26px] font-bold"
+                style={{
+                  color: tint,
+                  backgroundColor: `color-mix(in oklab, ${tint} 16%, transparent)`,
+                }}
+              >
                 {initials(data.customer.name)}
               </span>
-              <div className="min-w-0 flex-1">
-                <h2 className="truncate font-display text-2xl font-bold leading-tight tracking-tight">
-                  {data.customer.name}
-                </h2>
-                <p className="truncate text-sm text-muted-foreground">
-                  {data.customer.phone ?? data.customer.email ?? t("cust.noContact")}
-                </p>
+              <h2 className="mt-3 font-classic text-[28px] font-semibold leading-9 tracking-tight">
+                {data.customer.name}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {data.customer.phone ?? data.customer.email ?? t("cust.noContact")}
+              </p>
+              <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                {data.customer.is_blocked && (
+                  <HeroChip color="var(--destructive)">{t("ccard.blocked")}</HeroChip>
+                )}
+                {rhythm && (
+                  <HeroChip color={tint}>
+                    {rhythm < 14
+                      ? t("ccard.everyDays").replace("{n}", String(rhythm))
+                      : t("ccard.everyWeeks").replace("{n}", String(Math.round(rhythm / 7)))}
+                  </HeroChip>
+                )}
+                {dueAt && (
+                  <HeroChip color={late ? "var(--st-pending-fg)" : tint}>
+                    {late
+                      ? t("ccard.late")
+                      : t("ccard.backAround").replace(
+                          "{date}",
+                          formatDateShort(new Date(dueAt).toISOString(), tz),
+                        )}
+                  </HeroChip>
+                )}
+                {cancels > 0 && (
+                  <HeroChip color="var(--st-pending-fg)">
+                    {cancels} {cancels === 1 ? t("cust.cancellation") : t("cust.cancellations")}
+                  </HeroChip>
+                )}
               </div>
-              {data.customer.is_blocked && <StatusBadge status="cancelled" />}
+              <div className="mt-5 grid grid-cols-3 border-t border-border">
+                {[
+                  [String(visits), t("ccard.visits")],
+                  [money(spent, currency), t("ccard.spent")],
+                  [visits ? money(Math.round(spent / visits), currency) : "—", t("ccard.perVisit")],
+                ].map(([value, label]) => (
+                  <div key={label} className="px-2 py-3">
+                    <p className="truncate font-classic text-[22px] font-semibold leading-[30px] tabular-nums">
+                      {value}
+                    </p>
+                    <p className="text-xs text-muted-foreground">{label}</p>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
-              {phone ? (
-                <Button asChild variant="outline" className="h-auto flex-col gap-1 py-3">
+            <Button className="h-12 w-full text-[15px]" onClick={() => setBooking(true)}>
+              <CalendarPlus />{" "}
+              {t("ccard.bookFor").replace(
+                "{name}",
+                (data.customer.name.split(" ")[0] ?? "").length > 16
+                  ? t("ccard.thisClient")
+                  : (data.customer.name.split(" ")[0] ?? ""),
+              )}
+            </Button>
+
+            {phone && (
+              <div className="grid grid-cols-2 gap-2">
+                <Button asChild variant="outline" className="h-11">
                   <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}>
-                    <Phone /> <span className="text-xs">{t("sheet.call")}</span>
+                    <Phone /> {t("sheet.call")}
                   </a>
                 </Button>
-              ) : (
-                <Button variant="outline" disabled className="h-auto flex-col gap-1 py-3">
-                  <Phone /> <span className="text-xs">{t("sheet.call")}</span>
-                </Button>
-              )}
-              {phone ? (
-                <Button asChild variant="outline" className="h-auto flex-col gap-1 py-3">
+                <Button asChild variant="outline" className="h-11">
                   <a
                     href={`https://wa.me/${phone.replace(/\D/g, "")}`}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <MessageCircle /> <span className="text-xs">{t("sheet.whatsapp")}</span>
+                    <MessageCircle /> {t("sheet.whatsapp")}
                   </a>
                 </Button>
-              ) : (
-                <Button variant="outline" disabled className="h-auto flex-col gap-1 py-3">
-                  <MessageCircle /> <span className="text-xs">{t("sheet.whatsapp")}</span>
-                </Button>
-              )}
-              <Button className="h-auto flex-col gap-1 py-3" onClick={() => setBooking(true)}>
-                <CalendarPlus /> <span className="text-xs">{t("ccard.book")}</span>
-              </Button>
-            </div>
-
-            <div className="grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card">
-              {[
-                [t("ccard.visits"), String(visits)],
-                [t("ccard.spent"), money(spent, currency)],
-                [t("ccard.noShows"), String(noShows)],
-              ].map(([label, value]) => (
-                <div key={label} className="px-3 py-3 text-center">
-                  <p className="font-display text-lg font-bold tabular-nums">{value}</p>
-                  <p className="text-[11px] font-semibold text-muted-foreground">{label}</p>
-                </div>
-              ))}
-            </div>
+              </div>
+            )}
 
             {next && (
               <button
@@ -738,6 +928,20 @@ function CustomerSheet({
               >
                 {data.customer.is_blocked ? t("cust.unblock") : t("cust.block")}
               </SheetLink>
+              <ConfirmAction
+                trigger={
+                  <button
+                    type="button"
+                    className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-left text-sm font-semibold text-destructive transition-colors hover:bg-destructive/10"
+                  >
+                    <Trash2 className="size-4" /> {t("ccard.delete")}
+                  </button>
+                }
+                title={t("ccard.delete.title")}
+                description={t("ccard.delete.desc").replace("{name}", data.customer.name)}
+                confirmLabel={t("ccard.delete")}
+                onConfirm={removeCustomer}
+              />
             </div>
           </div>
         )}

@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/ui-bits";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { PageTour } from "@/components/page-tour";
 import { initials, weekdaysShort, currentLocale, formatPrice } from "@/lib/format";
 import { useMyBusiness } from "@/hooks/use-business";
 import { useLogoUrl } from "@/hooks/use-logo";
@@ -208,7 +209,7 @@ function ProfilePage() {
       const icon = (
         <span
           className={cn(
-            "flex shrink-0 items-center justify-center rounded-xl bg-muted text-foreground",
+            "flex shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand-ink dark:bg-brand/20",
             roomy && !tight ? "size-9" : "size-7",
           )}
         >
@@ -308,7 +309,9 @@ function ProfilePage() {
         <span
           className={cn(
             "flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors",
-            active ? "bg-brand text-brand-foreground" : "bg-muted text-foreground",
+            active
+              ? "bg-brand text-brand-foreground"
+              : "bg-brand/10 text-brand-ink dark:bg-brand/20",
           )}
         >
           <row.icon className="size-[18px]" />
@@ -362,18 +365,18 @@ function ProfilePage() {
   );
   const bar = used != null && (
     <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
-      <span className="gold-bar block h-full rounded-full" style={{ width: `${used * 100}%` }} />
+      <span className="block h-full rounded-full bg-brand" style={{ width: `${used * 100}%` }} />
     </span>
   );
   const proName = (
-    <span className="text-gold-live whitespace-nowrap font-display text-[15px] font-bold leading-tight">
+    <span className="whitespace-nowrap font-display text-[15px] font-bold leading-tight text-brand-ink">
       SYCRAS Pro
     </span>
   );
   const crown = (chip: string) => (
     <span
       className={cn(
-        "gold-metal flex shrink-0 items-center justify-center rounded-xl shadow-sm",
+        "flex shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand-ink dark:bg-brand/20",
         chip,
       )}
     >
@@ -385,9 +388,10 @@ function ProfilePage() {
   const proTile = pro && (
     <button
       type="button"
+      data-tour="manage-pro"
       onClick={() => void navigate({ to: "/plans" })}
       className={cn(
-        "surface pro-shine flex min-h-0 min-w-0 flex-col justify-center p-3.5 text-left transition-transform duration-150 active:scale-[0.97]",
+        "surface flex min-h-0 min-w-0 flex-col justify-center p-3.5 text-left transition-transform duration-150 active:scale-[0.97]",
         size === "l" && "px-4",
         pro.warn && "border-destructive",
       )}
@@ -425,7 +429,7 @@ function ProfilePage() {
       type="button"
       onClick={() => void navigate({ to: "/plans" })}
       className={cn(
-        "surface pro-shine flex w-full items-center gap-3 p-4 text-left transition-transform duration-150 active:scale-[0.98]",
+        "surface flex w-full items-center gap-3 p-4 text-left transition-transform duration-150 active:scale-[0.98]",
         pro.warn && "border-destructive",
       )}
     >
@@ -576,6 +580,7 @@ function ProfilePage() {
           {/* Phones: three settings and the plan, two by two, stretched to fill the screen. */}
           <div
             ref={gridRef}
+            data-tour="manage-menu"
             className="grid grid-cols-2 grid-rows-2 gap-2 md:hidden"
             style={gridH ? { height: gridH } : undefined}
           >
@@ -583,10 +588,16 @@ function ProfilePage() {
             {proTile}
           </div>
 
-          <nav className="surface hidden divide-y divide-border overflow-hidden p-0 md:block">
+          <nav
+            data-tour="manage-menu"
+            className="surface hidden divide-y divide-border overflow-hidden p-0 md:block"
+          >
             {ROWS.map((row) => tile(row, false))}
           </nav>
-          <div className="hidden md:block">{proCard}</div>
+          <div data-tour="manage-pro" className="hidden md:block">
+            {proCard}
+          </div>
+          <PageTour id="gestao" />
         </div>
 
         <div key={shown} className={cn("animate-enter min-w-0", !section && "hidden md:block")}>
