@@ -85,7 +85,7 @@ export function MobileMenu() {
             {LANDING_NAV.map((l) => (
               <li key={l.href}>
                 <a
-                  href={l.href.replace("#", "#m-")}
+                  href={l.href}
                   onClick={() => setOpen(false)}
                   className="flex h-12 items-center border-b border-border/60 text-base font-bold"
                 >
@@ -116,7 +116,7 @@ export function MobileMenu() {
   );
 }
 
-const WHO = [
+export const WHO = [
   { icon: Scissors, key: "lp.who.1" },
   { icon: Brush, key: "lp.who.2" },
   { icon: Sparkles, key: "lp.who.3" },
@@ -304,7 +304,7 @@ export function CalculatorCard({ bare = false }: { bare?: boolean }) {
           maxLabel={euro(50)}
         />
       </div>
-      <div className="mt-5 rounded-2xl bg-[#2b2925] p-5 text-center text-white dark:bg-neutral-800">
+      <div className="mt-5 rounded-2xl bg-[linear-gradient(135deg,#0a6cf0,#3d8bff)] p-5 text-center text-white">
         <p className="text-[11px] font-bold uppercase tracking-[0.16em] opacity-70">
           {t("lp.calc.lost")}
         </p>
@@ -379,7 +379,7 @@ export function BillingToggle({
       className={cn(
         "flex h-11 items-center gap-2 rounded-full px-5 text-sm font-bold transition-colors",
         yearly === on
-          ? "bg-foreground text-background"
+          ? "bg-[#0a6cf0] text-white shadow-[0_8px_20px_-10px_rgba(10,108,240,0.9)]"
           : "text-muted-foreground hover:text-foreground",
       )}
     >
